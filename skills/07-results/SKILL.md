@@ -1,0 +1,117 @@
+---
+name: 07-results
+description: Reports empirical findings tied directly to research questions using the 3 Informational Elements, precise trend vocabulary, and separated Generalization/Explanation/Comparison commentary, while auditing cross-consistency across prose, tables, and figure captions.
+version: 1.0.0
+---
+
+# Results Reporting & Cross-Consistency Audit Skill (`07-results`)
+
+## 1. Name & Goal
+
+- **Skill Name:** Academic Results Reporting & Numerical Reconciliation Auditor (`07-results`)
+- **Primary Goal:** Structure and audit the **"meat" of the paper**—findings grounded strictly in the research question(s) and actual evidence. This skill enforces **Data ≠ Results** (pattern synthesis rather than raw dumps), the **3 Informational Elements** (table/figure reference, pure objective finding, separated commentary), **precise trend vocabulary**, the **3 commentary types** with proper verb-tense discipline, and a **mandatory line-by-line cross-consistency audit** reconciling every number, percentage, unit, and sample size across prose, tables, and figure captions.
+- **Explicitly Out of Scope:**
+  - Silently reconciling conflicting numbers by guessing which value is "probably right."
+  - Inventing statistical tests, p-values, error bars, trends, or underlying causes absent from the data.
+  - Writing broad study conclusions/implications or future work (use `08-conclusion`).
+  - Storing exhaustive raw participant logs or full unaggregated matrices inside the Results body (route to `09-appendices`).
+
+---
+
+## 2. Required Inputs
+
+| Field | Status | Expected Type | Description & Constraints |
+| :--- | :--- | :--- | :--- |
+| `research_questions` | **Required** | List[String] / String | Explicit research question(s) that findings must directly answer. |
+| `data_tables_and_figures` | **Required** | Markdown Table / JSON / Text | Actual numerical/qualitative result tables, summary statistics, and/or figure captions supplied as primary evidence in the prompt. |
+| `draft_results` | Optional | String | Existing Results prose to audit for numerical consistency, raw-data dumping, trend vocabulary, and fact-vs-commentary separation. |
+| `primary_source_note` | Optional | String | Explicit declaration if one supplied artifact (e.g., raw CSV log) is guaranteed authoritative over another. Do **not** assume authority if omitted. |
+| `comparison_baselines` | Optional | String | Verified baseline metrics or prior-work values (only if explicitly cited for *Comparison* commentary). |
+
+---
+
+## 3. Writing & Evaluation Steps
+
+### A. Drafting Steps (3 Informational Elements & Pattern Mining)
+
+1. **Map Findings to RQs:** Order subsections strictly by `research_questions` (RQ1, RQ2, ...) or logical hierarchy—never dump unsorted experiment logs.
+2. **Apply Data ≠ Results Rule:** Mine meaningful patterns, differences, ranges, rankings, and exceptions from `data_tables_and_figures`. Do **not** transcribe every cell linearly or paste exhaustive raw data tables (recommend moving bulky raw tables to `09-appendices`).
+3. **Structure Each Finding Using the 3 Informational Elements:**
+   - **Element 1 — Visual / Table Reference:** Explicitly point readers to the supporting table or figure (*"Table 1 presents..."* / *"As shown in Figure 2, ..."*).
+   - **Element 2 — Pure Objective Finding (Guide the Reader's Eye):** State the exact observed value, difference, or pattern using **Past Simple tense** (*reached*, *increased*, *decreased*, *remained*, *differed*). Highlight key comparisons and outliers neutrally—zero speculation. *(Condensed parenthetical format combining Elements 1 & 2 is allowed when clearly factual, e.g., "Latency dropped by 18 ms under INT8 quantization (Table 1).")*
+   - **Element 3 — Commentary / Interpretation (Cleanly Separated):** Place commentary in a **distinct subsequent sentence or labeled paragraph**, strictly tagged as one of the **3 Commentary Types**:
+     - *Generalization* (what broader pattern holds across observed conditions — present tense or tentative modals: *indicates*, *suggests*, *appears to*).
+     - *Explanation* (plausible reason grounded in design/data properties — hedged modals: *may reflect*, *could stem from*, *is consistent with*).
+     - *Comparison* (contrast with supplied baseline or explicitly provided prior work — past/present tense).
+4. **Use Precise Trend Vocabulary:** Replace vague adjectives (*"huge"*, *"bad"*, *"went up a lot"*, *"amazing"*) with exact trend terms verified by the numbers: *gradual increase*, *steep rise*, *moderate decline*, *sharp drop*, *plateau*, *fluctuation*, *convergence*, *marginal difference*.
+5. **Run Mandatory Cross-Consistency Gate BEFORE Outputting Final Prose:** Verify **100%** of numbers, percentages, signs, deltas, rounding, units, and sample sizes across `draft_results`, tables, and figure captions. **If any conflict exists, HALT final numeric prose and flag `EVIDENCE_MISMATCH`.**
+
+### B. Auditing & Verification Rules (Checklist)
+
+| Check ID | Criterion | Pass Condition | Fail / Flag Trigger |
+| :--- | :--- | :--- | :--- |
+| `R1` | **RQ Alignment & Data ≠ Results** | Findings directly answer RQs via synthesized patterns; bulky raw data flagged for Appendices. | Off-topic stats, raw cell-by-cell dump, or missing RQ answer. |
+| `R2` | **3 Informational Elements** | Every major finding includes (1) table/fig reference, (2) objective finding (or condensed 1+2), and (3) cleanly separated commentary. | Missing visual reference or speculative claim fused directly inside an objective-finding sentence. |
+| `R3` | **Trend Vocabulary & Tense Discipline** | Objective findings in Past Simple using precise trend terms (*gradual increase*, *steep rise*, *sharp drop*, *plateau*); commentary uses present/hedged modals. | Vague hype adjectives (*"dramatic"*, *"massive"*, *"huge"*), wrong tense, or unhedged causal phrasing. |
+| `R4` | **3 Commentary Types Separation** | Generalization, Explanation, and Comparison are distinguishable from raw observations and grounded in supplied data. | Unseparated speculation presented as observed fact, or fabricated causal mechanism. |
+| `R5` | **Cross-Consistency Audit (Prose ↔ Table ↔ Figure)** | 100% match across every number, percentage, decimal, sign, unit, and `N` in prose, tables, and captions. | **ANY mismatch** between prose, table cell, or caption → **`EVIDENCE_MISMATCH`** (refuse to pick silently). |
+| `R6` | **Anti-Raw-Dump & Negative Results Honesty** | Reports null/negative/outlier findings honestly; recommends moving exhaustive raw matrices to Appendices. | Cherry-picking favorable rows or burying raw dumps inline. |
+
+**Status Determination Rule:**
+- Return **`EVIDENCE_MISMATCH`** if **any** numerical, percentage, unit, sign, or sample-size discrepancy exists across prose, tables, and figure captions, OR if `draft_results` inserts an ungrounded speculative claim presented as a factual finding.
+- Return **`NEEDS_MORE_INFO`** if `data_tables_and_figures` or `research_questions` are missing/incomplete so findings cannot be verified.
+- Return **`COMPLETE`** only when every number reconciles 100% across all artifacts, commentary is cleanly separated from pure findings, and RQs are answered faithfully.
+
+---
+
+## 4. Output Format
+
+Use this exact Markdown template with zero extra sections outside it:
+
+```markdown
+### Status
+`COMPLETE` | `NEEDS_MORE_INFO` | `EVIDENCE_MISMATCH`
+
+### Audit Findings & Evidence Check
+
+- **RQ Coverage:** <list each RQ and status: `ADDRESSED` / `PARTIAL` / `UNADDRESSED`>
+- **Raw-Data / Appendix Routing Check:** <`OK — synthesized` | `MOVE_TO_APPENDIX — <identify bulky raw data>`>
+
+| Check ID | Criterion | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Finding & Evidence Basis |
+| :--- | :--- | :--- | :--- |
+| R1 | RQ Alignment & Data ≠ Results | ... | ... |
+| R2 | 3 Informational Elements | ... | ... |
+| R3 | Trend Vocabulary & Tense Discipline | ... | ... |
+| R4 | 3 Commentary Types Separation | ... | ... |
+| R5 | Cross-Consistency Audit (Prose ↔ Table ↔ Figure) | ... | ... |
+| R6 | Anti-Raw-Dump & Negative Results Honesty | ... | ... |
+
+#### Cross-Consistency Reconciliation Table (Prose ↔ Tables ↔ Figure Captions)
+| Metric / Item / Row | Prose Value | Table Value (Exact Cell) | Figure Caption Value (`N/A` if none) | Unit / Sample `N` Check | Status (`MATCH` / `MISMATCH` / `MISSING`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| ... | ... | ... | ... | ... | ... |
+
+**Detected Unseparated Speculation / Overclaims (if any):**
+- <Exact quoted phrase from `draft_results` + why it belongs in hedged Explanation/Discussion rather than objective reporting, or `None.`>
+
+### Missing Information Requests
+- <Exact conflicting cells/values requiring author verification against the primary/raw dataset, or missing units/denominators/tests; or write `None.`>
+
+### Proposed / Revised Text
+<!-- STRICT RULE: If Status is EVIDENCE_MISMATCH due to conflicting numbers, DO NOT silently pick either the prose value or the table value. Hold the conflicting number(s) explicitly with `[CONFLICT — VERIFY AGAINST PRIMARY DATASET: prose="<X>" vs. table="<Y>"]` and direct the author back to the primary/raw dataset. -->
+<Cleanly separated objective findings + labeled commentary (if COMPLETE) OR explicit conflict-hold notice directing verification against primary/raw dataset.>
+```
+
+---
+
+## 5. Handling Incomplete Information & Anti-Hallucination Guardrails
+
+1. **HARD STOP — Never Silently Pick a Conflicting Number:** When `draft_results` says one value (e.g., `84.2%`) and the table says another (e.g., `78.6%`), **NEVER** assume the table is right or the prose is right (unless `primary_source_note` explicitly designates one as authoritative). Flag **`EVIDENCE_MISMATCH`**, pinpoint the exact prose phrase and exact table row/column cell, and direct the author to verify against the primary/raw dataset or computation script.
+2. **NEVER Invent Derived Statistics Without Labeling Verification:** Do not fabricate p-values, confidence intervals, standard deviations, or baselines. Simple arithmetic differences computed directly from matching verified cells must be explicitly checked (and if cells conflict, withhold the delta).
+3. **NEVER Fuse Speculation With Objective Findings:** When rewriting or flagging commentary, strictly isolate speculative interpretations under hedged *Explanation* prose (*"may reflect"*, *"could be related to"*)—never as proven causation unless experimentally established.
+4. **Preserve Null, Negative & Outlier Results:** Never omit unfavorable metrics or anomalous subgroups present in the supplied table.
+5. **Mandatory Clarifying Questions (use concrete row/cell references on mismatch):**
+   - *"In `<Table X, Row Y, Column Z>`, the table reports `<A>` while the prose reports `<B>`. Please verify against your primary/raw dataset and analysis script which value is correct."*
+   - *"Were any figures, units, rounding rules, or sample sizes (`N`) updated after the table/prose was drafted?"*
+   - *"Is `<speculative claim>` supported by an explicit experiment/ablation in your study, or should it be separated as a hedged Explanation or moved to Discussion?"*
+   - *"Which statistical test or uncertainty metric (if any) validates the reported differences?"*
