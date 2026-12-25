@@ -9,7 +9,7 @@
 ```yaml
 name: 09-appendices
 description: Evaluates whether appendices are genuinely warranted (including explicit no-appendix justification), organizes supplementary materials logically, performs bidirectional 1-to-1 cross-reference audits (in-text ↔ Appendix A, B, ...), and strictly refuses to fabricate missing supplementary artifacts.
-version: 1.1.0
+version: 1.2.0
 ```
 
 # Appendices Necessity, Organization & Cross-Reference Audit Skill (`09-appendices`)
@@ -55,6 +55,10 @@ version: 1.1.0
    - **Forward Check (In-Text → Appendix):** Extract **every** in-text mention (`"Appendix A"`, `"Appendix B"`, `"online supplement"`, `"the full questionnaire is provided in..."`). Verify an actual, matching artifact exists in `supplied_supplementary_materials`. Flag any missing/unprovided artifact as **`BROKEN_REFERENCE` (`EVIDENCE_MISMATCH`)**.
    - **Backward Check (Appendix → In-Text):** For **every** supplied artifact in `supplied_supplementary_materials`, verify at least one explicit in-text cross-reference exists in `manuscript_excerpt_or_refs`. Flag unreferenced artifacts as **`ORPHANED_APPENDIX`**.
    - **Ordering Check:** Verify sequential label ordering matches first-appearance order in the main text.
+5. **Apply Conditional Artifact Checks (ONLY when matching artifact types exist):**
+   - *Mathematical appendices:* Check definitions, assumptions, notation consistency, and logical completeness—**never** certify an incomplete proof as valid.
+   - *Dataset appendices:* Check provenance, schema/label definitions, sampling, licensing, and privacy.
+   - *LLM / Multi-agent appendices:* Support exact prompts, system prompts, agent roles, topology/routing, judge prompts, inference params, and failure cases—strictly distinguishing **actual experimental artifacts** from **illustrative examples**.
 
 ### B. Auditing & Verification Rules (Checklist)
 
@@ -67,15 +71,20 @@ version: 1.1.0
 | `X5` | **Forward Cross-Reference (In-Text → Appendix)** | 100% of in-text appendix references map to an actually supplied artifact. | Reference points to a missing/unprovided artifact (e.g., missing questionnaire in Appendix A) → **`EVIDENCE_MISMATCH` (`BROKEN_REFERENCE`)**. |
 | `X6` | **Backward Cross-Reference (Appendix → In-Text)** | 100% of supplied appendices are explicitly cited in the main text. | Unreferenced/orphaned appendix present → **`WARN` / `FAIL` (`ORPHANED_APPENDIX`)**. |
 | `X7` | **Anti-Fabrication Verification** | Zero invented questionnaire items, raw rows, proofs, search strings, or code/prompts. | Any missing artifact fabricated or sketched as "sample items" → **STRICT VIOLATION**. |
+| `X8` | **Technical Consistency & Confidentiality Audit** | Variable names, math notation, dataset sizes, model IDs, hyperparameters, and supplementary metrics match main text; zero exposed PII, identifiable quotes, credentials, private API keys, or unlicensed/restricted datasets (never demand public release of restricted/sensitive data—recommend anonymization or restricted-access docs). | Notation/size/parameter contradiction with main text, exposed PII/secrets/restricted data, or demanding unsafe public release → **`EVIDENCE_MISMATCH`** (or `WARN` if provisional on partial excerpt). |
 
 **Status Determination Rule:**
 - Return **`EVIDENCE_MISMATCH`** if **any** in-text reference points to a missing/unprovided appendix (`BROKEN_REFERENCE`), or if an artifact label/title directly contradicts what the text claims is inside it.
 - Return **`NEEDS_MORE_INFO`** if `manuscript_excerpt_or_refs` is missing/unclear about where artifacts are mentioned, or if `supplied_supplementary_materials` has incomplete descriptions preventing necessity/labeling decisions (with no broken reference contradicting the text).
-- Return **`COMPLETE`** when either (a) all warranted appendices pass `X1–X7` bidirectionally with consistent numbering/order, or (b) zero appendices exist, zero broken references exist, and a clear No-Appendix Justification is delivered.
+- Return **`COMPLETE`** when either (a) all warranted appendices pass `X1–X8` bidirectionally with consistent numbering/order, or (b) zero appendices exist, zero broken references exist, and a clear No-Appendix Justification is delivered.
 
 **Precedence Tie-Breaker:**
 - **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
 - **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
+**Severity Priority Tiering:** Order issues strictly as **(1) Scientific Integrity / Fabrication → (2) Evidence or Methodological Error → (3) Blocking Missing Information → (4) Clarity / Discoverability → (5) Stylistic Preference**. Never elevate a stylistic preference to `FAIL` or `EVIDENCE_MISMATCH`.
+
+**False-Positive Prevention & Valid Exceptions:** If supplied appendices already pass `X1–X8`, recommend preserving them unchanged (`No revision required`). Never demand public release of restricted, private, or sensitive datasets—accept anonymized or restricted-access documentation. Distinguish *"absent from supplied excerpt"* from *"genuinely missing from the paper."*
 
 ---
 
@@ -104,6 +113,7 @@ Use this exact Markdown template with zero extra sections outside it:
 | X5 | Forward Cross-Reference (In-Text → Appendix) | ... | ... |
 | X6 | Backward Cross-Reference (Appendix → In-Text) | ... | ... |
 | X7 | Anti-Fabrication Verification | ... | ... |
+| X8 | Technical Consistency & Confidentiality Audit | ... | ... |
 
 #### Bidirectional Cross-Reference & Necessity Matrix
 | Label / In-Text Mention | Described Artifact / Title | Present in Supplied Materials? | Referenced in Main Text? | Order Match (`PASS` / `FAIL` / `N/A`) | Necessity Decision (`MOVE_TO_APPENDIX` / `KEEP_IN_MAIN_BODY` / `REMOVE_OR_OMIT` / `MISSING_ARTIFACT`) | Audit Finding |
@@ -176,6 +186,7 @@ Use this exact Markdown template with zero extra sections outside it:
 | X5 | Forward Cross-Reference (In-Text → Appendix) | `FAIL` | **1 broken reference (`BROKEN_REFERENCE` / `EVIDENCE_MISMATCH`).** Section 3.2 states: *"The full questionnaire is provided in Appendix A."* No `Appendix A` artifact exists in `supplied_supplementary_materials`. Section 4.1 (`Appendix B`) resolves to a supplied CSV artifact. |
 | X6 | Backward Cross-Reference (Appendix → In-Text) | `FAIL` | **1 orphaned appendix (`ORPHANED_APPENDIX`).** `Appendix C — Hyperparameter Configuration Sheet` is present in `supplied_supplementary_materials` but has zero in-text citations in `manuscript_excerpt_or_refs`. `Appendix B` is cited in Section 4.1. |
 | X7 | Anti-Fabrication Verification | `PASS` | Zero missing content fabricated. No items, wording, or "illustrative sample items" are invented for the missing 18-item questionnaire (`Appendix A`), no CSV rows or parameter entries are fabricated for `Appendix B`/`Appendix C`, and no PRISMA search strings are generated (`is_systematic_review: false`). |
+| X8 | Technical Consistency & Confidentiality Audit | `PASS` | `Appendix B` explicitly specifies **anonymized participant IDs**, and no PII, identifiable quotes, credentials, private API keys, or restricted datasets are exposed. Note: full alignment of variable names, notation, and `Appendix C` parameters with the rest of the paper is **provisional** on the supplied excerpt (`manuscript_excerpt_or_refs` covers only Sections 3.2 and 4.1). |
 
 #### Bidirectional Cross-Reference & Necessity Matrix
 | Label / In-Text Mention | Described Artifact / Title | Present in Supplied Materials? | Referenced in Main Text? | Order Match (`PASS` / `FAIL` / `N/A`) | Necessity Decision (`MOVE_TO_APPENDIX` / `KEEP_IN_MAIN_BODY` / `REMOVE_OR_OMIT` / `MISSING_ARTIFACT`) | Audit Finding |

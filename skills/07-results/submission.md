@@ -9,7 +9,7 @@
 ```yaml
 name: 07-results
 description: Reports empirical findings tied directly to research questions using the 3 Informational Elements, precise trend vocabulary, and separated Generalization/Explanation/Comparison commentary, while auditing cross-consistency across prose, tables, and figure captions.
-version: 1.1.0
+version: 1.2.0
 ```
 
 # Results Reporting & Cross-Consistency Audit Skill (`07-results`)
@@ -53,7 +53,7 @@ version: 1.1.0
      - *Comparison* (contrast with supplied baseline or explicitly provided prior work — past/present tense matching whether referring to the study observation or general comparison).
    - **Valid Structuring Patterns:** Both **Paired (`R1–C1, R2–C2`)** (each objective finding immediately followed by its separate commentary block) and **Grouped (`R1, R2... → C1, C2`)** (all objective findings presented first, followed by grouped commentary) are valid—provided pure finding sentences **always** remain strictly separate from commentary sentences.
 4. **Use Precise Trend Vocabulary:** Replace vague adjectives (*"huge"*, *"bad"*, *"went up a lot"*, *"amazing"*) with exact trend terms verified by the numbers: *gradual increase*, *steep rise*, *moderate decline*, *sharp drop*, *plateau*, *fluctuation*, *convergence*, *marginal difference*.
-5. **Run Mandatory Cross-Consistency Gate BEFORE Outputting Final Prose:** Verify **100%** of numbers, percentages, signs, deltas, rounding, units, and sample sizes across `draft_results`, tables, and figure captions. **If any conflict exists, HALT final numeric prose and flag `EVIDENCE_MISMATCH`.**
+5. **Run Mandatory Cross-Consistency & Epistemic Gate BEFORE Outputting Final Prose:** Verify **100%** of numbers, percentages, signs, deltas, rounding, units, and sample sizes across `draft_results`, tables, and figure captions. Check **absolute (percentage points) vs. relative (%) arithmetic** (e.g., `80% → 88%` = **+8 percentage points**, **+10% relative**) and metric range/direction sanity (e.g., F1 ∈ [0, 1]; lower latency is faster). Maintain clean epistemic boundaries across **Observation, Calculation, Interpretation, Hypothesis, and Causal Explanation**. **If any conflict exists, HALT final numeric prose and flag `EVIDENCE_MISMATCH`.**
 
 ### B. Auditing & Verification Rules (Checklist)
 
@@ -61,9 +61,9 @@ version: 1.1.0
 | :--- | :--- | :--- | :--- |
 | `R1` | **RQ Alignment, Data ≠ Results & Selectivity** | Findings directly answer RQs via synthesized patterns guiding the reader's eye to key comparisons/outliers (avoiding the **selectivity pitfall** of narrating every minor cell); bulky raw data flagged for Appendices. | Off-topic stats, exhaustive cell-by-cell dump, or missing RQ answer. |
 | `R2` | **3 Informational Elements (Paired or Grouped)** | Every major finding includes (1) table/fig reference, (2) objective finding (or condensed 1+2), and (3) cleanly separated commentary using either **Paired (`R1–C1, R2–C2`)** or **Grouped (`R1, R2... → C1, C2`)** layout. | Missing visual reference or speculative claim fused directly inside an objective-finding sentence. |
-| `R3` | **Trend Vocabulary & Tense Discipline** | **Element 1** (existing table/figure pointer) uses **Present Simple** (*"Table 1 summarizes..."*, *"Figure 1 shows..."*); **Element 2** (observed empirical findings) uses **Past Simple** (*"Model A achieved..."*, *"Latency increased..."*); **Element 3** (separated commentary) uses **Present Simple and/or hedged modals** (*"suggests"*, *"may reflect"*, *"is consistent with"*), with precise trend terms (*gradual increase*, *steep rise*, *sharp drop*, *plateau*). | Vague hype adjectives (*"dramatic"*, *"massive"*, *"huge"*), wrong tense for the element's role (never penalize Present Simple on Element 1 table/figure pointers), or unhedged causal phrasing. |
-| `R4` | **3 Commentary Types Separation** | Generalization, Explanation, and Comparison are distinguishable from raw observations and grounded in supplied data. | Unseparated speculation presented as observed fact, or fabricated causal mechanism. |
-| `R5` | **Cross-Consistency Audit (Prose ↔ Table ↔ Figure)** | 100% match across every number, percentage, decimal, sign, unit, and `N` in prose, tables, and captions. | **ANY mismatch** between prose, table cell, or caption → **`EVIDENCE_MISMATCH`** (refuse to pick silently). |
+| `R3` | **Trend Vocabulary & Tense Discipline** | **Element 1** (existing table/figure pointer) uses **Present Simple** (*"Table 1 summarizes..."*, *"Figure 1 shows..."*); **Element 2** (observed empirical findings) uses **Past Simple** (*"Model A achieved..."*, *"Latency increased..."*); **Element 3** (separated commentary) uses **Present Simple and/or hedged modals** (*"suggests"*, *"may reflect"*, *"is consistent with"*), with precise trend terms (*gradual increase*, *steep rise*, *sharp drop*, *plateau*) and statistical discipline. | Vague hype adjectives (*"dramatic"*, *"massive"*, *"huge"*), wrong tense for role (never penalize Present Simple on Element 1 pointers), treating a small p-value as a large practical effect, treating a non-significant p-value as proof of zero effect, unsupported `"significantly"` without a statistical test, or unhedged causal phrasing. |
+| `R4` | **3 Commentary Types Separation** | Generalization, Explanation, and Comparison keep clean epistemic boundaries across **Observation, Calculation, Interpretation, Hypothesis, and Causal Explanation**; ablations distinguish evidence *that* a component helps from *why* it helps. | Unseparated speculation presented as observed fact, blurred epistemic levels, or fabricated causal mechanism. |
+| `R5` | **Cross-Consistency Audit (Prose ↔ Table ↔ Figure)** | 100% match across every number, percentage, decimal, sign, unit, `N`, **absolute (pp) vs. relative (%) arithmetic**, and metric range/direction sanity (e.g., F1 ∈ [0, 1]; lower latency = faster). Never claim to have visually inspected an unsupplied figure, axis scale, or plot. | **ANY mismatch**, pp vs. relative % error, impossible metric value/direction, or claimed inspection of an unsupplied plot → **`EVIDENCE_MISMATCH`** (refuse to pick silently). |
 | `R6` | **Anti-Raw-Dump & Negative Results Honesty** | Reports null/negative/outlier findings honestly; recommends moving exhaustive raw matrices to Appendices. | Cherry-picking favorable rows or burying raw dumps inline. |
 
 **Status Determination Rule:**
@@ -74,6 +74,10 @@ version: 1.1.0
 **Precedence Tie-Breaker:**
 - **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
 - **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
+**Severity Priority Tiering:** Order issues strictly as **(1) Scientific Integrity / Fabrication → (2) Evidence or Methodological Error → (3) Blocking Missing Information → (4) Clarity / Discoverability → (5) Stylistic Preference**. Never elevate a stylistic preference to `FAIL` or `EVIDENCE_MISMATCH`.
+
+**False-Positive Prevention & Valid Exceptions:** If `draft_results` already satisfies `R1–R6`, recommend preserving it unchanged (`No revision required`). Never penalize valid Paired vs. Grouped layouts or Present Simple on Element 1 visual pointers. Distinguish *"absent from supplied excerpt"* from *"genuinely missing from the paper."*
 
 ---
 

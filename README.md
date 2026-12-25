@@ -147,4 +147,5 @@ py scripts/validate_repo.py
 ## Verification & Reproducibility Notes
 
 - **Isolated Execution:** Every `test-example.md` output was generated in an isolated evaluator context that received strictly its own `SKILL.md` and the `Sample Input`—with zero extra instructions or cross-skill leakage.
+- **`v1.2.0` Scientific Tuning:** All 9 skills enforce deterministic status precedence, 5-tier severity priority, false-positive prevention (preserving strong inputs unchanged), and conditional domain/stage modules (e.g., `ml_ai`, `llm`, `multi_agent`, `qualitative`, `theoretical`, research-stage awareness, and appendix confidentiality checks `X8`).
 - **No Secrets or Personal Data:** No `.env` files, API keys, tokens, or real personal/confidential records are stored in this repository. All scenarios use synthetic CS/AI/Software Engineering research examples.
