@@ -36,7 +36,7 @@ version: 1.0.0
 ### A. Drafting Steps (Topic-Centric Synthesis)
 
 1. **Index Only Supplied Sources (Closed-World Rule):** Build an internal whitelist of exact citation keys present in `source_summaries`. Every single citation in the output MUST resolve to this whitelist. Treat any unprovided paper as **non-existent**.
-2. **Select Organization Axis:** Group sources **by topic/theme, methodological family, or chronological evolution**—never sequentially as *"Author A did X. Author B did Y. Author C did Z."*
+2. **Select Organization Axis & Calibration:** Group sources **by topic/theme, methodological family, or chronological evolution**—never sequentially as *"Author A did X. Author B did Y. Author C did Z."* Maintain balanced **citation density** (neither uncited sweeping paragraphs nor cluttered citation-stacking walls). Recognize the **narrative-vs-systematic reproducibility spectrum**: even non-systematic narrative reviews must avoid subjective cherry-picking and state their source-selection scope transparently.
 3. **Construct the Comparative Matrix:** For every supplied source, extract strictly stated values for:
    - Citation key (verbatim from input)
    - Method / study design
@@ -50,8 +50,13 @@ version: 1.0.0
    3. *Metric / Measurement differences* (e.g., macro-F1 vs. accuracy, latency definitions, subjective vs. objective outcomes)
    4. *Contextual Assumptions* (hardware, time window, task complexity, organizational setting)
    - Clearly label hypotheses for disagreement as **plausible methodological explanations grounded in the observed input differences** (using hedging: *"may stem from"*, *"consistent with the difference in"*), **not** proven causal explanations unless the input tests them directly.
-5. **Apply PRISMA Systematic Rigor (when `is_systematic_review = true`):**
-   - Audit and report **Identification → Screening → Included** flow counts strictly from `prisma_details`.
+5. **Apply PRISMA 2020 Systematic Rigor (when `is_systematic_review = true`):**
+   - Audit and report all **PRISMA 2020 flow checkpoints** strictly from `prisma_details`:
+     - **(a) Source Channels:** separate **peer-reviewed databases** vs. **registers / preprints / other sources** (e.g., citation searching, grey literature).
+     - **(b) Deduplication & Pre-Filtering:** exact **deduplication counts** and any automated/rule-based pre-filtering counts removed before screening.
+     - **(c) Reports Not Retrieved:** count of sought full-text reports whose full texts could not be retrieved/accessed.
+     - **(d) Per-Reason Full-Text Exclusions:** defensible **exclusion counts broken down by specific reason** at full-text eligibility screening.
+     - **(e) Updated-Review Branch:** when updating an earlier review, explicitly merge newly included studies with the **`Previous studies` branch** to show total included evidence.
    - Document explicit **Inclusion / Exclusion criteria**.
    - Assess **Risk of Bias awareness** strictly from provided appraisal data (flag as missing if omitted).
    - Synthesize heterogeneous results transparently (avoid improperly pooling incompatible metrics/designs).
@@ -61,10 +66,10 @@ version: 1.0.0
 
 | Check ID | Criterion | Pass Condition | Fail / Flag Trigger |
 | :--- | :--- | :--- | :--- |
-| `L1` | **Topic-Centric Synthesis (No Laundry List)** | Organized by theme/method/chronology synthesizing sources side-by-side. | Consecutive single-author paragraph summaries lacking cross-study comparison. |
+| `L1` | **Topic-Centric Synthesis & Selection Transparency** | Organized by theme/method/chronology synthesizing sources side-by-side with balanced citation density; non-systematic reviews transparently state selection scope (avoiding cherry-picking). | Consecutive single-author paragraph summaries, extreme citation sparsity/stacking, or undisclosed cherry-picking. |
 | `L2` | **Comparative Matrix Completeness** | Compares methods, datasets/samples, contexts, and outcomes across all supplied sources; explicitly labels missing attributes. | Omits supplied sources, hides key differences, or invents missing metadata. |
 | `L3` | **Discrepancy / Conflict Analysis** | Explicitly identifies conflicting findings and analyzes sample, protocol, metric, or assumption differences with hedged reasoning. | Ignores contradictions, picks one study arbitrarily, or states ungrounded explanations as fact. |
-| `L4` | **PRISMA Systematic Rigor** | When `is_systematic_review = true`, verifies Identification → Screening → Included, eligibility criteria, Risk of Bias, and heterogeneity (`N/A` otherwise). | Systematic review missing flow counts, criteria, or bias appraisal → **`NEEDS_MORE_INFO`**. |
+| `L4` | **PRISMA 2020 Systematic Rigor** | When `is_systematic_review = true`, verifies databases vs. registers/other sources, deduplication/pre-filtering, reports not retrieved, per-reason full-text exclusion counts, `Previous studies` merge (if update), eligibility criteria, Risk of Bias, and heterogeneity (`N/A` otherwise). | Systematic review missing required PRISMA 2020 flow checkpoints, eligibility criteria, or bias appraisal → **`NEEDS_MORE_INFO`**. |
 | `L5` | **Gap-to-Positioning Alignment** | Positioning follows directly from documented coverage gaps in the matrix. | Overstated gap claiming "no work exists" outside the supplied source set without noting bounded scope. |
 | `L6` | **Strict Citation Traceability** | 100% of cited authors/years/keys/DOIs appear verbatim in `source_summaries` (zero external/hallucinated citations). | Any unprovided paper, author, year, DOI, or claim not backed by `source_summaries` → **`EVIDENCE_MISMATCH`**. |
 
@@ -110,7 +115,9 @@ Use this exact Markdown template with zero extra sections outside it:
 - **Unverified / External Citations Found in Draft (if any):** <`None` or exact list>
 
 ### Missing Information Requests
-- <List exact missing attributes (e.g., PRISMA counts, risk-of-bias data, unreported sample sizes, or additional studies needed to adjudicate conflicting claims); or write `None.`>
+<!-- When Status is COMPLETE, explicitly separate Blocking Missing Inputs from Optional Metadata Enrichment so there is zero ambiguity. -->
+- **Blocking Missing Inputs:** <`None.` when Status is `COMPLETE`, OR list exact blocking omissions (e.g., missing PRISMA 2020 flow checkpoints, risk-of-bias data, or fewer than 2 sources).>
+- **Optional Metadata Enrichment:** <Optional citation metadata, unreported attributes, or additional studies that would strengthen completeness beyond the current input set; or write `None.`>
 
 ### Proposed / Revised Text
 <!-- STRICT RULE: Cite ONLY source keys present in Whitelisted Input Sources. Do NOT invent any third-party study, author, year, DOI, or benchmark result. -->

@@ -31,12 +31,13 @@ version: 1.0.0
 | :--- | :--- | :--- | :--- |
 | `background_context` | **Required** | String | Brief problem context and significance from the manuscript (supports 1–2 present-tense sentences). |
 | `purpose_statement` | **Required** | String | Clear research aim, objective, or research question. |
-| `methodology_summary` | **Required** | String | Concise summary of study design, dataset/sample, and core analytical or experimental method. |
+| `methodology_summary` | **Required (empirical/experimental studies); Optional/compressible (theoretical or ultra-short abstracts)** | String | Concise summary of study design, dataset/sample, and core analytical or experimental method. Omitting it for an empirical/experimental study triggers `NEEDS_MORE_INFO` or `WARN`. |
 | `results_findings` | **Required** | String | **Actual concrete empirical findings** (key metrics, numbers, sample sizes, comparative outcomes, or verified qualitative findings). |
 | `conclusion_implications` | **Required** | String | Main takeaway, answer to the objective, and bounded practical/theoretical implications (or negative/null interpretation). |
 | `draft_abstract` | Optional | String | Existing abstract text to audit and reconcile against the body inputs. |
 | `paper_body_excerpt` | Optional | String | Full or partial paper body text used to cross-check every metric, sample size, abbreviation, and claim. |
 | `venue_word_limit` | Optional | Integer | Custom word-count ceiling/range specified by the target venue. Default class rule: **`50–150` words**. |
+| `include_graphical_abstract_note` | Optional | Boolean | When `true` (or requested for modern journals / systematic reviews), append a brief Graphical Abstract blueprint mapping verified gap, method, and key results without inventing unprovided numbers. |
 
 ---
 
@@ -46,12 +47,13 @@ version: 1.0.0
 
 1. **Gate Check — Verify All Essential Body Facts Exist:** Before drafting a single sentence, confirm that `results_findings` contains concrete, non-placeholder empirical findings and `conclusion_implications` is grounded in those findings. If findings are missing, **HALT immediately** (see Section 5).
 2. **Distinguish Abstract vs. Summary:** Write an information-dense **abstract** delivering concrete outcomes and quantitative/qualitative specifics—never a vague teaser summary (e.g., reject *"Results will be discussed"* or *"We analyze the data and provide insights"*).
-3. **Construct the 5 BPMRC Elements with Strict Verb-Tense Discipline:**
-   - **B — Background** (1–2 sentences): State established context and the problem. **Tense:** Present simple (*is*, *remains*, *poses*).
-   - **P — Purpose** (1 sentence): State exact aim or objective using clear signal words (*aims to*, *investigates*, *this study evaluated*). **Tense:** Present (referring to the paper: *"This paper examines..."*) or Past (referring to the completed study: *"This study evaluated..."*). Keep consistent.
-   - **M — Methodology** (optional/concise, 1–2 sentences): State design, sample/dataset size, and core technique. **Tense:** Past simple (*collected*, *trained*, *compared*, *conducted*).
-   - **R — Results** (1–2 sentences): Report **concrete factual key findings** with exact metrics/numbers from the body. **Tense:** Past simple (*achieved*, *showed*, *was associated with*, *outperformed*).
-   - **C — Conclusion / Implications** (1 sentence): Separate interpretation from raw facts using present tense or **tentative modal verbs** (*suggests*, *indicates*, *may help*, *could inform*).
+3. **Construct the 5 BPMRC Elements with Strict Verb-Tense Discipline & Signal Words:**
+   - **B — Background** (1–2 sentences): State established context and the problem. **Tense:** Present simple (*is*, *remains*, *poses*). **Signal words:** *Recently, ...*, *X remains a key challenge...*, *In modern Y, ...*
+   - **P — Purpose** (1 sentence): State exact aim or objective. **Tense:** Present (referring to the paper: *"This paper examines..."*) or Past (referring to the completed study: *"This study evaluated..."*). Keep consistent. **Signal words:** *This study investigates...*, *aims to...*, *we evaluate...*
+   - **M — Methodology** (required for empirical/experimental studies; optional/compressible for theoretical or ultra-short abstracts; 1–2 sentences): State design, sample/dataset size, and core technique. **Tense:** Past simple (*collected*, *trained*, *compared*, *conducted*). **Signal words:** *We evaluated...*, *Using [method], ...*, *We conducted...*
+   - **R — Results** (1–2 sentences): Report **concrete factual key findings** with exact metrics/numbers from the body. **Tense:** Past simple (*achieved*, *showed*, *was associated with*, *outperformed*). **Signal words:** *The results showed...*, *Our evaluation revealed...*, *X achieved...*
+   - **C — Conclusion / Implications** (1 sentence): Separate interpretation from raw facts using present tense or **tentative modal verbs** (*suggests*, *indicates*, *may help*, *could inform*). **Signal words:** *These findings suggest...*, *indicate...*, *may inform...*
+   - **Optional Graphical Abstract Note (PRISMA & Modern Journals):** When `include_graphical_abstract_note` is `true` (especially for systematic reviews and journals requesting visual summaries), append a concise 3-panel **Graphical Abstract blueprint** mapping strictly verified **(1) Gap/Problem → (2) Method/Protocol → (3) Key Results/Takeaway**—never inventing icons representing unprovided statistics or findings.
 4. **Enforce Self-Contained Rules:**
    - Zero undefined abbreviations or acronyms (define on first use or write in full).
    - Zero external citations (`[1]`, `(Smith, 2022)`).
@@ -66,7 +68,7 @@ version: 1.0.0
 | `A1` | **Abstract vs. Summary** | Reports concrete findings, not vague promises ("will discuss"). | Teaser/summary phrasing or missing actual results. |
 | `A2` | **Word Count Discipline** | **50–150 words** (unless `venue_word_limit` overrides). | Below 50 words (under-informative) or exceeding limit. |
 | `A3` | **Self-Contained Rule** | No undefined acronyms, no citations, no figure/table/section references. | Contains `[1]`, `(Author, Year)`, `"Table 1"`, `"Fig. 2"`, or undefined acronyms. |
-| `A4` | **BPMRC Structural Completeness** | Contains B, P, M (concise), R (concrete), and C clearly ordered. | Any mandatory element (especially **R** or **C**) is missing → **`NEEDS_MORE_INFO`**. |
+| `A4` | **BPMRC Structural Completeness** | Contains B, P, M (required for empirical/experimental; optional/compressible for theoretical/ultra-short), R (concrete), and C clearly ordered. | Missing **R** or **C** → **`NEEDS_MORE_INFO`**. Missing **M** in an empirical/experimental study → **`NEEDS_MORE_INFO`** or **`WARN`**. |
 | `A5` | **Verb Tense & Signal Words** | B=present; P=consistent present/past; M=past; R=past; C=present/tentative modals. | Tense drift (e.g., future *"will"* for completed study) or missing logical signal words. |
 | `A6` | **Factual Results vs. Tentative Conclusion** | Objective metrics separated from hedged interpretation/applications. | Overstated, absolute conclusion phrasing without hedging or blurred fact vs. implication. |
 | `A7` | **Body-to-Abstract Reconciliation** | 100% of numbers, sample sizes, units, and claims trace directly to supplied body facts. | Any number, metric, or claim absent from or contradicting the body → **`EVIDENCE_MISMATCH`**. |

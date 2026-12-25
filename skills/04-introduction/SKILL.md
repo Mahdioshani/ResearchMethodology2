@@ -37,20 +37,20 @@ version: 1.0.0
 
 ### A. Drafting Steps (Hourglass & 5-Move Framework)
 
-1. **Apply Hourglass Funnel Entry:** Sequence text strictly from broad domain importance (M1) → targeted subset of relevant prior studies (M2) → narrowed, evidenced gap (M3) → focused aim/research question(s) (M4) → optional structural roadmap (M5).
+1. **Apply Hourglass Funnel Entry:** Sequence text from broad domain importance (M1) → targeted subset of relevant prior studies (M2) → narrowed, evidenced gap (M3) → focused aim/research question(s) (M4) → optional structural roadmap (M5). Both **linear (`M2 → M3`)** and **interleaved (`M2a → M3a → M2b → M3b`)** literature-and-gap progressions are valid; never penalize a well-structured interleaved introduction as out of order.
 2. **Calibrate Balance to Topic Maturity:**
    - *Emerging topic:* Longer M1 (establish relevance, key features, definitions) and concise M2/M3.
    - *Mature topic:* Brief M1 (do not over-explain basics to experts) and richer, sharply differentiated M2/M3.
    - *Moderately mature topic:* Balanced allocation across M1, M2, and M3.
 3. **Draft the 5 Moves (M1–M5):**
    - **M1 — Establishing Centrality / Importance:** Anchor importance using **only** supplied statistics, state-of-the-art context, or key technical features.
-   - **M2 — Focused Literature Overview:** Synthesize only relevant supplied prior works (`prior_work_summaries`), funneling directly toward the gap (avoid encyclopedic tangents).
+   - **M2 — Focused Literature Overview:** Synthesize only relevant supplied prior works (`prior_work_summaries`), funneling directly toward the gap (avoid encyclopedic tangents). Check for **indirect / double referencing** (citing Paper A solely via Paper B without consulting Paper A) and flag it whenever detected in a draft—recommend consulting and citing the primary source directly or explicitly labeling the secondary citation.
    - **M3 — Indicating the Research Gap (Evidence Required):**
      - Classify the gap into one or more of the **3 Gap Types**:
        1. *Lack / Scarcity Gap* (little or no prior work addresses X).
        2. *Inadequacy / Methodological Limitation Gap* (prior work has assumptions, weak metrics, or flaws).
        3. *Conflict / Unresolved Context Gap* (prior findings conflict or have not been tested in context Y).
-     - Use contrastive signal words (*however*, *although*, *nevertheless*, *yet*, *despite*, *whereas*).
+     - Use contrastive signal words (*however*, *although*, *nevertheless*, *yet*, *despite*, *whereas*) **and/or negative gap flashers** (*few studies*, *little attention*, *rarely*, *limited*, *fails to account for*, *unexplored*).
      - Apply **fair academic hedging** when critiquing prior work (*"tends to overlook"*, *"has primarily focused on"*, *"remains underexplored in"*, *"appears limited when"* — never dismissive insults).
      - **Gate Rule:** Every M3 gap statement MUST cite concrete evidence from `prior_work_summaries`. If no citations/evidence support the gap, **flag M3 as unsupported** and do not draft an asserted gap.
    - **M4 — Stating Research Purpose & Value:**
@@ -65,14 +65,14 @@ version: 1.0.0
 
 | Check ID | Criterion | Pass Condition | Fail / Flag Trigger |
 | :--- | :--- | :--- | :--- |
-| `I1` | **Hourglass Entry** | Smooth progression from broad context to focused problem/RQ. | Abrupt jump, unfocused digression, or RQ buried before context. |
+| `I1` | **Hourglass Entry** | Smooth progression from broad context to focused problem/RQ using either **linear (`M2 → M3`)** or valid **interleaved (`M2a → M3a → M2b → M3b`)** structure. | Abrupt jump, unfocused digression, or RQ buried before context. |
 | `I2` | **M1: Centrality / Importance** | Importance supported by grounded stats, SOTA context, or key features. | Vague hype ("nowadays everything uses AI") or unverified statistics. |
-| `I3` | **M2: Focused Literature Overview** | Synthesizes supplied prior works leading purposefully to M3. | Missing prior work, off-topic survey dump, or author-centric laundry list. |
-| `I4` | **M3: Evidenced Gap, Signals & Hedging** | States 1+ of the 3 gap types backed by **explicit citations/evidence**, uses contrastive signal words, and critiques fairly with hedging. | Unsubstantiated/uncited gap assertion (*"nobody has studied this"*), missing contrastive signal, or harsh unhedged critique → **`EVIDENCE_MISMATCH`** (or `NEEDS_MORE_INFO` if inputs omitted). |
+| `I3` | **M2: Focused Literature Overview** | Synthesizes supplied prior works (linear or interleaved with M3) leading purposefully to the gap; avoids indirect/double referencing. | Missing prior work, off-topic survey dump, author-centric laundry list, or unflagged indirect/double referencing (citing Paper A solely via Paper B). |
+| `I4` | **M3: Evidenced Gap, Signals & Hedging** | States 1+ of the 3 gap types backed by **explicit citations/evidence**, uses contrastive signals (*however*, *although*, *yet*) and/or **negative gap flashers** (*few studies*, *little attention*, *rarely*, *limited*, *fails to account for*, *unexplored*), and critiques fairly with hedging. | Unsubstantiated/uncited gap assertion (*"nobody has studied this"*), missing contrastive/negative signal, or harsh unhedged critique → **`EVIDENCE_MISMATCH`** (or `NEEDS_MORE_INFO` if inputs omitted). |
 | `I5` | **M4: 4a/4b/4c & Tentativeness** | Contains explicit aim (4a), study description (4b), value (4c), and calibrated modal verbs (`will`→`would`→`should`→`may`→`could`). | Missing aim/RQ, or overconfident certainty (*"will revolutionize"* / *"proves"*) for uncertain impact. |
 | `I6` | **M5: Optional Roadmap** | Included when complex/theoretical/unusual; cleanly omitted or brief when standard IMRaD. | Cluttered boilerplate roadmap in a trivial paper, or missing roadmap in a complex/unusual structure. |
 | `I7` | **Maturity Balance & PRISMA Check** | M1 vs. M2/M3 ratio fits `topic_maturity`; PRISMA Rationale & Objectives present if systematic review (`N/A` otherwise). | Overlong textbook M1 on a mature topic, or systematic review missing Rationale/Objectives. |
-| `I8` | **Paragraph-to-Paragraph Cohesion** | Logical transitions link `M1 → M2 → M3 → M4` with no orphaned jumps. | Disconnected paragraphs, missing topic bridges, or logical leap from M1 straight to M4. |
+| `I8` | **Paragraph-to-Paragraph Cohesion** | Logical transitions link `M1 → M2 → M3 → M4` (or valid interleaved `M2a → M3a → M2b → M3b → M4`) with no orphaned jumps. | Disconnected paragraphs, missing topic bridges, or logical leap from M1 straight to M4. |
 
 **Status Determination Rule:**
 - Return **`EVIDENCE_MISMATCH`** if `draft_introduction` or `research_gap_claim` asserts an unsubstantiated/unsupported M3 gap (lacking citations/concrete evidence of what prior works lack) or states fabricated statistics/prior-work claims.
@@ -128,7 +128,7 @@ Use this exact Markdown template with zero extra sections outside it:
 ## 5. Handling Incomplete Information & Anti-Hallucination Guardrails
 
 1. **HARD STOP on Unsupported M3 Gaps:** Never accept or write blanket, uncited gap claims such as *"No study has ever examined..."*, *"Existing methods completely fail..."*, or *"Prior research ignores X."* If `prior_work_summaries` does not contain concrete, traceable evidence demonstrating what prior studies actually tested and omitted, set Status to **`EVIDENCE_MISMATCH`** (if asserted in a draft/claim) or **`NEEDS_MORE_INFO`** (if omitted), and specify the exact citations/comparisons needed.
-2. **NEVER Fabricate Citations or Statistics:** Never invent author names, publication years, DOIs, percentages, market sizes, defect rates, or prior-work findings to flesh out M1, M2, or M3.
+2. **NEVER Fabricate Citations or Statistics:** Never invent author names, publication years, DOIs, percentages, market sizes, defect rates, or prior-work findings to flesh out M1, M2, or M3. Flag **indirect / double referencing** (citing Paper A solely via Paper B) in M2/M3 rather than silently endorsing it as direct primary evidence.
 3. **Never Overstate M4c Impact:** Calibrate impact verbs strictly down the tentativeness ladder (`will` for study actions; `may`/`could` for broader downstream outcomes). Do not promise industry-wide transformation.
 4. **Never Force M5 Boilerplate:** Do not add a filler section-roadmap paragraph unless paper complexity genuinely warrants it.
 5. **Mandatory Clarifying Questions (tailor to the specific topic when M3 or inputs are unsupported):**

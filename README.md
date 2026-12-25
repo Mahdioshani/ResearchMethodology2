@@ -109,7 +109,7 @@ On Windows systems where the `py` launcher is configured instead of `python3`:
 py scripts/build_submissions.py
 ```
 
-The script requires only the Python 3 standard library (`pathlib`, `re`, `future`).
+The script requires only the Python 3 standard library (`pathlib`, `re`, `__future__`).
 
 ---
 

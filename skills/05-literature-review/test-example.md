@@ -45,9 +45,11 @@
 - **Unverified / External Citations Found in Draft (if any):** `None` (no `draft_review` supplied)
 
 ### Missing Information Requests
-- Can you supply full citation metadata (authors, publication year, venue/DOI) and exact method, sample size, and metric definitions for any attributes marked `Not reported in input`—specifically: unreported study limitations, task counts, raw completion times, pass rates, and exact statistical test outputs for `Chen2023`; repository/PR/LOC counts, exact defect-counting criteria, and statistical significance tests for `Alvarez2024`; and the specific LLM-based code-completion assistant/model versions used in both studies?
-- Are there additional peer-reviewed studies beyond the two supplied summaries (`Chen2023`, `Alvarez2024`) that should be included before adjudicating the conflicting findings or claiming a broader literature gap?
-- Regarding `current_study_positioning`, could you clarify target sample size, exact metric operationalizations (e.g., how short-term task time and post-merge defect density are defined), crossover washout/sequence controls, and intended scope of generalization relative to the identified gap?
+- **Blocking Missing Inputs:** None.
+- **Optional Metadata Enrichment:**
+  - Can you supply full citation metadata (authors, publication year, venue/DOI) and exact method, sample size, and metric definitions for any attributes marked `Not reported in input`—specifically: unreported study limitations, task counts, raw completion times, pass rates, and exact statistical test outputs for `Chen2023`; repository/PR/LOC counts, exact defect-counting criteria, and statistical significance tests for `Alvarez2024`; and the specific LLM-based code-completion assistant/model versions used in both studies?
+  - Are there additional peer-reviewed studies beyond the two supplied summaries (`Chen2023`, `Alvarez2024`) that should be included before adjudicating the conflicting findings or claiming a broader literature gap?
+  - Regarding `current_study_positioning`, could you clarify target sample size, exact metric operationalizations (e.g., how short-term task time and post-merge defect density are defined), crossover washout/sequence controls, and intended scope of generalization relative to the identified gap?
 
 ### Proposed / Revised Text
 <!-- STRICT RULE: Cite ONLY source keys present in Whitelisted Input Sources. Do NOT invent any third-party study, author, year, DOI, or benchmark result. -->

@@ -43,10 +43,10 @@ version: 1.0.0
    - **(1) Main Objective / Hypothesis:** Restate what the study set out to examine. **Tense:** Past simple (*investigated*, *examined*, *evaluated*).
    - **(2) Most Important Findings:** Synthesize the 1–3 big jewels + honest negative/null outcomes. **Tense:** Past simple (*showed*, *observed*, *found no statistically significant difference*).
    - **(3) Explanation / Generalization / Comparison:** Interpret *why* the findings matter relative to the studied design/scope without contradicting Results. **Tense:** Past / Present / hedged modals (*suggests*, *appears to indicate*, *may reflect*).
-   - **(4) Limitations & Fair Self-Critique:** State concrete boundaries (`study_sample_and_scope`, threats, unmeasured confounders) candidly without self-sabotage. **Tense:** Past / modals (*was limited to*, *may not generalize to*, *did not capture*).
+   - **(4) Limitations & Fair Self-Critique:** State concrete boundaries (`study_sample_and_scope`, threats, unmeasured confounders) candidly without self-sabotage, **justifying practical constraints constructively** (e.g., compute, time, or data-access constraints) to disarm reviewers without undermining the paper's contribution. **Tense:** Past / modals (*was limited to*, *may not generalize to*, *did not capture*).
    - **(5) Implications:** State bounded practical or theoretical relevance *within the studied domain* using measured language. **Tense:** Present / tentative modals (*can inform*, *may help practitioners in similar settings*).
    - **(6) Future Work (Litmus Test):** Propose specific next steps that represent **genuine crossroads discovered during this study** (e.g., an anomaly, trade-off, or constraint revealed by the findings)—reject generic/obvious gaps that were already known before the study began (e.g., *"future work should use more data and deep learning"*). **Tense:** Present / modals (*warrants*, *should examine*, *could test*).
-6. **Run Strict Don'ts Sweep:** Confirm zero brand-new data/findings, zero new contradictions with Results, and zero sweeping generalizations (*"all users"*, *"universally"*, *"in every real-world deployment"*, *"proves definitively"*).
+6. **Run Strict Don'ts Sweep:** Confirm zero brand-new data/findings, zero new contradictions with Results, **no lengthy explanations or technical derivations** (which belong in Methodology/Discussion/Appendices), and zero sweeping generalizations (*"all users"*, *"universally"*, *"in every real-world deployment"*, *"proves definitively"*).
 
 ### B. Auditing & Verification Rules (Checklist)
 
@@ -57,7 +57,7 @@ version: 1.0.0
 | `C3` | **1–3 Major Takeaways & Null Honesty** | Converges cleanly on 1–3 "big jewels" and honestly reports negative/null findings. | Kitchen-sink metric list or suppressed null/negative findings. |
 | `C4` | **6 Core Elements & Verb Tenses** | Elements 1–6 present with proper tense discipline (1=past, 2=past, 3=past/present/modals, 4=past/modals, 5=present/modals, 6=present/modals). | Missing core element(s) or major tense drift. |
 | `C5` | **Future Work Litmus Test** | Future work stems from genuine crossroads discovered during the study. | Generic pre-study platitudes (*"test on a larger dataset"*, *"try more models"*). |
-| `C6` | **Strict Don'ts (No New Data / Contradictions)** | Zero brand-new metrics, ideas, unstated citations, or contradictions with Results. | Introduces new results/claims absent from `key_findings_and_negatives`. |
+| `C6` | **Strict Don'ts (No New Data / Contradictions / Derivations)** | Zero brand-new metrics, ideas, unstated citations, contradictions with Results, or **lengthy explanations / technical derivations**. | Introduces new results/claims absent from `key_findings_and_negatives`, or embeds lengthy technical derivations/explanations. |
 | `C7` | **Sample & Domain Scope Boundary** | Claim breadth strictly matches `study_sample_and_scope` and study design. | Overgeneralizes narrow/limited/synthetic sample to entire populations, industries, or all real-world settings → **`EVIDENCE_MISMATCH`**. |
 
 **Status Determination Rule:**

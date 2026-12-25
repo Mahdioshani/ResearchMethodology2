@@ -23,12 +23,11 @@ def extract_skill_title(skill_md_text: str, fallback: str) -> str:
 
 def strip_frontmatter(text: str) -> str:
     """Keep YAML frontmatter inside a fenced block so Moodle Markdown renders cleanly."""
-    if text.startswith("---\n"):
-        parts = text.split("---\n", 2)
-        if len(parts) == 3:
-            yaml_block = parts[1].strip()
-            body = parts[2].lstrip("\n")
-            return f"```yaml\n{yaml_block}\n```\n\n{body}"
+    match = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.DOTALL)
+    if match:
+        yaml_block = match.group(1).strip()
+        body = match.group(2).lstrip("\n")
+        return f"```yaml\n{yaml_block}\n```\n\n{body}"
     return text
 
 

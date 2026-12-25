@@ -52,7 +52,8 @@ version: 1.0.0
 4. **Apply Systematic Trimming Rules:**
    - Strip redundant lead-in phrases (*"A Study of..."*, *"An Investigation into..."*, *"Research on..."*, *"Observations Regarding..."*, *"The Effect of..."* when nominalization is tighter).
    - Delete promotional or hype adjectives (*"novel"*, *"revolutionary"*, *"groundbreaking"*, *"superior"*, *"cutting-edge"*, *"best"*, *"dramatic"*).
-   - Remove unexplained acronyms, niche lab jargon, and filler prepositions where a precise noun phrase suffices.
+   - Remove unexplained acronyms, niche lab jargon, **ambiguous noun stacks** (4+ unpunctuated stacked nouns where modifier scope becomes unclear, e.g., *"deep neural network software defect prediction optimization model"* — break with prepositions or tighten), and filler prepositions where a precise noun phrase suffices.
+   - Avoid **fluff colons/subtitles** (e.g., *"Rethinking Security: A New Dawn"*); use a colon **only** when cleanly separating `Topic: Method/Context` (e.g., *"Code Review Density and Defects: Regression Analysis"*).
    - Preserve meaningful noun modifiers so readers and search indexers immediately capture the "abstract of the abstract."
 5. **Apply PRISMA Bonus Rule:** If `is_systematic_review` is `true` or `study_design` describes a systematic review, explicitly include the exact phrase **`Systematic Review`** (or **`Systematic Review and Meta-Analysis`** if a meta-analysis is explicitly stated in the input).
 6. **Verify Length & Clarity:** Check each trimmed candidate against `venue_word_limit` (or the 10–16 word default guideline) and confirm every noun/verb matches the supplied inputs with zero invented claims.
@@ -67,10 +68,10 @@ Evaluate any `proposed_title` (and every newly drafted candidate) against all ei
 | `T2` | **A/B/C/D Coverage** | Explicitly or implicitly represents A (Object), B (Objective), C (Method/Attribute), and D (Context/Scope). | One or more essential elements missing without justification from the input. |
 | `T3` | **Redundant Openers** | Zero filler starters (e.g., "A Study of", "An Analysis of", "Towards a Preliminary Investigation of"). | Contains dead-weight opening phrases that delay core keywords. |
 | `T4` | **Promotional / Hype Language** | Neutral, formal academic tone. | Contains hype words (*novel*, *breakthrough*, *revolutionary*, *game-changing*, *dramatic*, *massive*). |
-| `T5` | **Jargon & Unexplained Acronyms** | Terms are standard within the target discipline or clearly phrased. | Uses obscure internal codenames, stacked jargon, or undefined non-standard acronyms. |
+| `T5` | **Jargon, Acronyms & Noun Stacks** | Terms are standard within the target discipline; no unexplained acronyms or ambiguous 4+ noun stacks. | Uses obscure internal codenames, undefined non-standard acronyms, or ambiguous 4+ unpunctuated stacked nouns. |
 | `T6` | **Evidence-to-Claim Alignment** | Verb strength strictly matches `study_design` Tier (1/2/3). | Uses causal verbs (*causes*, *drives*, *improves*, *reduces*, *leads to*, *proves*, *prevents*, *boosts*) on correlational, observational, or exploratory designs → **`EVIDENCE_MISMATCH`**. |
 | `T7` | **PRISMA Systematic Review Label** | Includes `"Systematic Review"` when study is a systematic review (`N/A` otherwise). | Study is a systematic review, yet title omits `"Systematic Review"`. |
-| `T8` | **Conciseness & Limit Compliance** | Tightly trimmed; satisfies `venue_word_limit` (or 10–16 word guideline; justify if slightly over for precision). | Wordy phrasing, duplicate concepts, or violates explicit `venue_word_limit`. |
+| `T8` | **Conciseness, Subtitle & Limit Compliance** | Tightly trimmed; colon/subtitle used only for clean `Topic: Method/Context`; satisfies `venue_word_limit` (or 10–16 word guideline; justify if slightly over for precision). | Wordy phrasing, duplicate concepts, fluff colon/subtitle, or violates explicit `venue_word_limit`. |
 
 **Status Determination Rule:**
 - Return **`NEEDS_MORE_INFO`** if any of the 4 required inputs (`research_question`, `study_design`, `method_or_approach`, `context_and_scope`) is missing or too ambiguous to determine the claim tier.
