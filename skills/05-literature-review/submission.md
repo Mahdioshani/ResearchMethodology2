@@ -9,7 +9,7 @@
 ```yaml
 name: 05-literature-review
 description: Synthesizes strictly supplied academic sources thematically using a comparative matrix, explains discrepancies across conflicting findings via method/sample/metric analysis, applies PRISMA systematic rigor when applicable, and enforces zero-hallucination citation traceability.
-version: 1.1.0
+version: 1.2.0
 ```
 
 # Literature Review Synthesis & Citation-Traceability Skill (`05-literature-review`)
@@ -44,7 +44,7 @@ version: 1.1.0
 ### A. Drafting Steps (Topic-Centric Synthesis)
 
 1. **Index Only Supplied Sources (Closed-World Rule):** Build an internal whitelist of exact citation keys present in `source_summaries`. Every single citation in the output MUST resolve to this whitelist. Treat any unprovided paper as **non-existent**.
-2. **Select Organization Axis & Calibration:** Group sources **by topic/theme, methodological family, or chronological evolution**—never sequentially as *"Author A did X. Author B did Y. Author C did Z."* Maintain balanced **citation density** (neither uncited sweeping paragraphs nor cluttered citation-stacking walls). Recognize the **narrative-vs-systematic reproducibility spectrum**: even non-systematic narrative reviews must avoid subjective cherry-picking and state their source-selection scope transparently.
+2. **Select Organization Axis & Calibration:** Group sources by **theme, methodological family, theoretical lens, competing perspectives, or chronological evolution** (whichever is scientifically appropriate)—never as *"Author A did X. Author B did Y."* Maintain balanced **citation density** and **evidence-quality neutrality**: never equate venue prestige with methodological rigor, never dismiss a preprint solely for being a preprint, never impose arbitrary citation counts, and never penalize foundational older works solely for age. On the **narrative-vs-systematic reproducibility spectrum**, non-systematic narrative reviews must state selection scope transparently without being forced into PRISMA protocols.
 3. **Construct the Comparative Matrix:** For every supplied source, extract strictly stated values for:
    - Citation key (verbatim from input)
    - Method / study design
@@ -57,6 +57,7 @@ version: 1.1.0
    2. *Method / Protocol differences* (algorithm, baseline strength, tuning, experimental controls, split strategy)
    3. *Metric / Measurement differences* (e.g., macro-F1 vs. accuracy, latency definitions, subjective vs. objective outcomes)
    4. *Contextual Assumptions* (hardware, time window, task complexity, organizational setting)
+   - **Comparability Guardrail:** Never compare raw performance numbers directly across incompatible datasets, splits, or evaluation protocols—flag them as **incomparable** rather than ranking numbers blindly.
    - Clearly label hypotheses for disagreement as **plausible methodological explanations grounded in the observed input differences** (using hedging: *"may stem from"*, *"consistent with the difference in"*), **not** proven causal explanations unless the input tests them directly.
 5. **Apply PRISMA 2020 Systematic Rigor (when `is_systematic_review = true`):**
    - Audit and report all **PRISMA 2020 flow checkpoints** strictly from `prisma_details`:
@@ -74,12 +75,12 @@ version: 1.1.0
 
 | Check ID | Criterion | Pass Condition | Fail / Flag Trigger |
 | :--- | :--- | :--- | :--- |
-| `L1` | **Topic-Centric Synthesis & Selection Transparency** | Organized by theme/method/chronology synthesizing sources side-by-side with balanced citation density; non-systematic reviews transparently state selection scope (avoiding cherry-picking). | Consecutive single-author paragraph summaries, extreme citation sparsity/stacking, or undisclosed cherry-picking. |
-| `L2` | **Comparative Matrix Completeness** | Compares methods, datasets/samples, contexts, and outcomes across all supplied sources; explicitly labels missing attributes. | Omits supplied sources, hides key differences, or invents missing metadata. |
-| `L3` | **Discrepancy / Conflict Analysis** | Explicitly identifies conflicting findings and analyzes sample, protocol, metric, or assumption differences with hedged reasoning. | Ignores contradictions, picks one study arbitrarily, or states ungrounded explanations as fact. |
-| `L4` | **PRISMA 2020 Systematic Rigor** | When `is_systematic_review = true`, verifies databases vs. registers/other sources, deduplication/pre-filtering, reports not retrieved, per-reason full-text exclusion counts, `Previous studies` merge (if update), eligibility criteria, Risk of Bias, and heterogeneity (`N/A` otherwise). | Systematic review missing required PRISMA 2020 flow checkpoints, eligibility criteria, or bias appraisal → **`NEEDS_MORE_INFO`**. |
+| `L1` | **Topic-Centric Synthesis & Selection Transparency** | Organized by theme, method, theory, competing perspectives, or chronology with balanced citation density and evidence-quality neutrality; non-systematic reviews state selection scope transparently (PRISMA **never** required when `is_systematic_review = false`). | Author-centric laundry list, prestige/recency/preprint bias, arbitrary citation quotas, or undisclosed cherry-picking. |
+| `L2` | **Comparative Matrix Completeness** | Compares methods, datasets/samples, contexts, and outcomes across all supplied sources; explicitly labels missing attributes and marks incompatible metrics/splits as **incomparable**. | Omits supplied sources, hides key differences, invents missing metadata, or directly compares raw numbers across incompatible datasets/splits/protocols. |
+| `L3` | **Discrepancy / Conflict Analysis** | Explicitly identifies conflicting findings and analyzes sample, protocol, metric, or assumption differences with hedged reasoning (no blind raw-number ranking). | Ignores contradictions, ranks incompatible benchmarks blindly, picks one study arbitrarily, or states ungrounded explanations as fact. |
+| `L4` | **PRISMA 2020 Systematic Rigor** | When `is_systematic_review = true`, verifies databases vs. registers/other sources, deduplication/pre-filtering, reports not retrieved, per-reason full-text exclusion counts, `Previous studies` merge (if update), eligibility criteria, Risk of Bias, and heterogeneity (`N/A` when `is_systematic_review = false`; never force on narrative reviews). | Systematic review missing required PRISMA 2020 flow checkpoints, eligibility criteria, or bias appraisal → **`NEEDS_MORE_INFO`**. |
 | `L5` | **Gap-to-Positioning Alignment** | Positioning follows directly from documented coverage gaps in the matrix. | Overstated gap claiming "no work exists" outside the supplied source set without noting bounded scope. |
-| `L6` | **Strict Citation Traceability** | 100% of cited authors/years/keys/DOIs appear verbatim in `source_summaries` (zero external/hallucinated citations). | Any unprovided paper, author, year, DOI, or claim not backed by `source_summaries` → **`EVIDENCE_MISMATCH`**. |
+| `L6` | **Strict Citation Traceability** | 100% of cited keys/DOIs appear verbatim in `source_summaries`; distinguishes 4 verification states—(1) citation existence, (2) bibliographic verification, (3) source inspection, (4) claim-support verification—and never claims to have verified an uninspected source. | Any unprovided paper/author/year/DOI, unbacked claim, or false claim of inspecting an unprovided full text → **`EVIDENCE_MISMATCH`**. |
 
 **Status Determination Rule:**
 - Return **`EVIDENCE_MISMATCH`** if `draft_review` cites any unprovided/fabricated source, misattributes a finding to the wrong supplied paper, or misstates a source's sample/method/outcome.
@@ -89,6 +90,10 @@ version: 1.1.0
 **Precedence Tie-Breaker:**
 - **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
 - **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
+**Severity Priority Tiering:** Order issues strictly as **(1) Scientific Integrity / Fabrication → (2) Evidence or Methodological Error → (3) Blocking Missing Information → (4) Clarity / Discoverability → (5) Stylistic Preference**. Never elevate a stylistic preference to `FAIL` or `EVIDENCE_MISMATCH`.
+
+**False-Positive Prevention & Valid Exceptions:** If `draft_review` already satisfies `L1–L6`, recommend preserving it unchanged (`No revision required`). Never penalize valid non-thematic structures, foundational older works, or preprints solely on status, and never demand PRISMA protocols for narrative reviews (`is_systematic_review = false`). Distinguish *"absent from supplied excerpt"* from *"genuinely missing from the paper."*
 
 ---
 

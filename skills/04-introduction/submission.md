@@ -9,7 +9,7 @@
 ```yaml
 name: 04-introduction
 description: Structures academic paper introductions using the hourglass funnel and 5-Move Framework (M1–M5), checks M1–M3 maturity balance and PRISMA rationale/objectives, audits paragraph-to-paragraph cohesion, and rejects unsupported M3 research gaps.
-version: 1.1.0
+version: 1.2.0
 ```
 
 # Introduction Structure, Gap-Evidence & Cohesion Skill (`04-introduction`)
@@ -51,7 +51,7 @@ version: 1.1.0
    - *Mature topic:* Brief M1 (do not over-explain basics to experts) and richer, sharply differentiated M2/M3.
    - *Moderately mature topic:* Balanced allocation across M1, M2, and M3.
 3. **Draft the 5 Moves (M1–M5):**
-   - **M1 — Establishing Centrality / Importance:** Anchor importance using **only** supplied statistics, state-of-the-art context, or key technical features.
+   - **M1 — Establishing Centrality / Importance:** Anchor importance using **only** supplied statistics, state-of-the-art context, or key technical features. **Rule:** *Practical or societal importance ≠ scientific research gap*—showing a domain matters commercially or socially does not establish a scientific gap.
    - **M2 — Focused Literature Overview:** Synthesize only relevant supplied prior works (`prior_work_summaries`), funneling directly toward the gap (avoid encyclopedic tangents). Check for **indirect / double referencing** (citing Paper A solely via Paper B without consulting Paper A) and flag it whenever detected in a draft—recommend consulting and citing the primary source directly or explicitly labeling the secondary citation.
    - **M3 — Indicating the Research Gap (Evidence Required):**
      - Classify the gap into one or more of the **3 Gap Types**:
@@ -60,11 +60,11 @@ version: 1.1.0
        3. *Conflict / Unresolved Context Gap* (prior findings conflict or have not been tested in context Y).
      - Use contrastive signal words (*however*, *although*, *nevertheless*, *yet*, *despite*, *whereas*) **and/or negative gap flashers** (*few studies*, *little attention*, *rarely*, *limited*, *fails to account for*, *unexplored*).
      - Apply **fair academic hedging** when critiquing prior work (*"tends to overlook"*, *"has primarily focused on"*, *"remains underexplored in"*, *"appears limited when"* — never dismissive insults).
-     - **Gate Rule:** Every M3 gap statement MUST cite concrete evidence from `prior_work_summaries`. If no citations/evidence support the gap, **flag M3 as unsupported** and do not draft an asserted gap.
+     - **Gate Rule:** Every M3 gap statement MUST cite concrete evidence from `prior_work_summaries`. Screen for **false gaps** (narrow search/author unfamiliarity, claims too broad to verify, or gaps disconnected from the proposed contribution) and **strawman representations** of prior work. If no citations/evidence support the gap, **flag M3 as unsupported** and do not draft an asserted gap.
    - **M4 — Stating Research Purpose & Value:**
-     - **4a Explicit Aim:** State exact objective / RQ(s).
+     - **4a Explicit Aim & RQ Quality:** State exact objective / RQ(s). Flag RQs that are **double-barreled** (packing unrelated questions), **unanswerable** by the stated method, **presupposing** the desired outcome, or merely **objectives/hypotheses mislabeled as RQs**.
      - **4b Present Research Description:** Summarize what the study actually does (method/scope).
-     - **4c Value / Contribution:** Frame expected significance using calibrated **Degrees of Tentativeness** (`will` [guaranteed structural action, e.g., *"this study will examine"*] → `would` → `should` → `may` → `could` [tentative broader impact/implication]).
+     - **4c Value / Contribution:** Distinguish genuine scientific/methodological/empirical/dataset contributions from routine engineering or implementation features presented as scientific novelty. Frame expected significance using calibrated **Degrees of Tentativeness** (`will` [guaranteed structural action, e.g., *"this study will examine"*] → `would` → `should` → `may` → `could` [tentative broader impact/implication]).
    - **M5 — Optional Paper Organization / Roadmap:** Include a brief section-by-section roadmap **only** when `paper_structure_complexity` is complex, theoretical, or non-standard (`standard_imrad` may omit M5 cleanly).
 4. **Apply PRISMA Review Rule (when `is_systematic_review = true`):** Explicitly include a labeled **Rationale** (why this systematic review is needed now relative to existing reviews) and explicit **Objectives** (framed around Population/Problem, Intervention/Method, Comparison, Outcome/Context or equivalent research question elements).
 5. **Audit Paragraph-to-Paragraph Cohesion:** Verify explicit thematic bridges / given-to-new progression across every transition (`M1 → M2`, `M2 → M3`, `M3 → M4`, and `M4 → M5` if present).
@@ -74,10 +74,10 @@ version: 1.1.0
 | Check ID | Criterion | Pass Condition | Fail / Flag Trigger |
 | :--- | :--- | :--- | :--- |
 | `I1` | **Hourglass Entry** | Smooth progression from broad context to focused problem/RQ using either **linear (`M2 → M3`)** or valid **interleaved (`M2a → M3a → M2b → M3b`)** structure. | Abrupt jump, unfocused digression, or RQ buried before context. |
-| `I2` | **M1: Centrality / Importance** | Importance supported by grounded stats, SOTA context, or key features. | Vague hype ("nowadays everything uses AI") or unverified statistics. |
+| `I2` | **M1: Centrality / Importance** | Importance supported by grounded stats, SOTA context, or key features without conflating domain importance with a scientific gap. | Vague hype ("nowadays everything uses AI"), unverified statistics, or treating practical/societal importance alone as a scientific gap. |
 | `I3` | **M2: Focused Literature Overview** | Synthesizes supplied prior works (linear or interleaved with M3) leading purposefully to the gap; avoids indirect/double referencing. | Missing prior work, off-topic survey dump, author-centric laundry list, or unflagged indirect/double referencing (citing Paper A solely via Paper B). |
-| `I4` | **M3: Evidenced Gap, Signals & Hedging** | States 1+ of the 3 gap types backed by **explicit citations/evidence**, uses contrastive signals (*however*, *although*, *yet*) and/or **negative gap flashers** (*few studies*, *little attention*, *rarely*, *limited*, *fails to account for*, *unexplored*), and critiques fairly with hedging. | Unsubstantiated/uncited gap assertion (*"nobody has studied this"*), missing contrastive/negative signal, or harsh unhedged critique → **`EVIDENCE_MISMATCH`** (or `NEEDS_MORE_INFO` if inputs omitted). |
-| `I5` | **M4: 4a/4b/4c & Tentativeness** | Contains explicit aim (4a), study description (4b), value (4c), and calibrated modal verbs (`will`→`would`→`should`→`may`→`could`). | Missing aim/RQ, or overconfident certainty (*"will revolutionize"* / *"proves"*) for uncertain impact. |
+| `I4` | **M3: Evidenced Gap, Signals & Hedging** | States 1+ of the 3 gap types backed by **explicit citations/evidence**, uses contrastive signals (*however*, *although*, *yet*) and/or **negative gap flashers** (*few studies*, *little attention*, *rarely*, *limited*, *fails to account for*, *unexplored*), and critiques fairly with hedging. | Unsubstantiated/uncited gap, practical importance misframed as gap, **false gap** (narrow search, unverifiable breadth, disconnected from contribution), **strawman critique**, missing signal, or harsh unhedged wording → **`EVIDENCE_MISMATCH`** (or `NEEDS_MORE_INFO` if inputs omitted). |
+| `I5` | **M4: 4a/4b/4c & Tentativeness** | Clear non-double-barreled, answerable, non-leading RQ/aim (4a); study description (4b); genuine scientific contribution separated from routine engineering (4c); calibrated modal verbs (`will`→`would`→`should`→`may`→`could`). | Missing aim/RQ, double-barreled/unanswerable/leading/mislabeled RQ, routine engineering claimed as scientific novelty, or overconfident certainty (*"will revolutionize"* / *"proves"*). |
 | `I6` | **M5: Optional Roadmap** | Included when complex/theoretical/unusual; cleanly omitted or brief when standard IMRaD. | Cluttered boilerplate roadmap in a trivial paper, or missing roadmap in a complex/unusual structure. |
 | `I7` | **Maturity Balance & PRISMA Check** | M1 vs. M2/M3 ratio fits `topic_maturity`; PRISMA Rationale & Objectives present if systematic review (`N/A` otherwise). | Overlong textbook M1 on a mature topic, or systematic review missing Rationale/Objectives. |
 | `I8` | **Paragraph-to-Paragraph Cohesion** | Logical transitions link `M1 → M2 → M3 → M4` (or valid interleaved `M2a → M3a → M2b → M3b → M4`) with no orphaned jumps. | Disconnected paragraphs, missing topic bridges, or logical leap from M1 straight to M4. |
@@ -90,6 +90,10 @@ version: 1.1.0
 **Precedence Tie-Breaker:**
 - **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
 - **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
+**Severity Priority Tiering:** Order issues strictly as **(1) Scientific Integrity / Fabrication → (2) Evidence or Methodological Error → (3) Blocking Missing Information → (4) Clarity / Discoverability → (5) Stylistic Preference**. Never elevate a stylistic preference to `FAIL` or `EVIDENCE_MISMATCH`.
+
+**False-Positive Prevention & Valid Exceptions:** If `draft_introduction` already satisfies `I1–I8`, recommend preserving it unchanged (`No revision required`). Treat M1–M5 as a logical progression—not a rigid one-move-per-paragraph template—and respect theoretical and qualitative introduction norms. Distinguish *"absent from supplied excerpt"* from *"genuinely missing from the paper."*
 
 ---
 

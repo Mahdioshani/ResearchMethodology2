@@ -1,7 +1,7 @@
 ---
 name: 06-methodology
 description: Audits alignment between research questions and research design and checks reproducibility across sampling/splitting, instruments/environment, execution protocol, analysis pipeline, and validity/ethics/PRISMA criteria, flagging every replication break without assuming defaults.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Methodology Alignment & Reproducibility Audit Skill (`06-methodology`)
@@ -25,7 +25,7 @@ version: 1.1.0
 | `research_design` | **Required** | String | Chosen empirical/computational design (e.g., controlled experiment, ablation, survey, mining study, case study, quasi-experiment, systematic review). |
 | `draft_methodology` | **Required** | String | Draft methodology text or structured specification detailing population/data, instruments/tools, execution steps, analysis, and validity/ethics. |
 | `is_systematic_review` | Optional | Boolean | When `true`, enables PRISMA search/selection reproducibility checks (databases, exact query strings, date limits, dual-reviewer screening, extraction form). |
-| `domain_type` | Optional | Enum | `ml_ai`, `software_engineering`, `human_subjects_hci`, `systems_benchmark`, `mixed_methods`, or `other` (tailors domain-specific leakage/ethics probes without inventing values). |
+| `domain_type` | Optional | Enum | `ml_ai`, `llm`, `multi_agent`, `software_engineering`, `human_subjects_hci`, `systems_benchmark`, `qualitative`, `theoretical`, `mixed_methods`, or `other` (activates only relevant conditional modules; never applies irrelevant criteria across paradigms). |
 
 ---
 
@@ -40,8 +40,13 @@ version: 1.1.0
    - **3. Step-by-Step Execution Protocol, Hyperparameters & Controls:** Chronological procedure enabling line-by-line replication, preprocessing rules, baselines, randomization/blinding/order counterbalancing, hyperparameter values, tuning budgets, random seeds, and number of repeated runs.
    - **4. Statistical or Computational Analysis Pipeline & Evaluation Metrics:** Exact metric formulas/definitions, aggregation rules, statistical tests, **assumptions checked** (normality, independence, homoscedasticity), multiple-comparison corrections, significance thresholds (`α`), effect-size metrics, and confidence intervals / uncertainty quantification.
    - **5. Validity, Reliability, Ethics & Bias Mitigation:** Internal/external/construct/conclusion validity threats and mitigations; inter-rater reliability (if human annotation); IRB/ethics approval, informed consent, privacy/anonymization, data-licensing, and conflict/bias controls. *(If `is_systematic_review = true`, include PRISMA search databases, exact verbatim search strings, screening protocol, conflict resolution, risk-of-bias tool, **extracted data items**, and **synthesis / meta-analysis eligibility & procedures**.)*
-3. **Apply Methodological Voice & Tense Check:** Use **active voice / "we"** when describing the authors' own methodological decisions, design choices, and original procedures (avoiding ambiguous passive voice where agency matters). Use **Past Simple** for executed study procedures (*collected*, *split*, *trained*, *evaluated*) and **Present Simple** for established mathematical equations or standard definitions (*is defined as*, *denotes*).
-4. **Gate Rule Before Rewriting:** Only produce polished methodology prose for sections that are **actually complete**; for any section containing a replication break, insert **no invented defaults**—halt complete approval and ask targeted clarifying questions.
+3. **Apply Conditional Design/Domain Modules (ONLY when matching `domain_type` / `research_design`; never cross-apply across paradigms):**
+   - **ML/AI (`ml_ai`):** Group-aware/temporal splitting, leakage prevention, baseline fairness, ablations, seeds/uncertainty, and computational cost.
+   - **LLM Research (`llm`):** Exact model IDs/versions and access dates, exact system/task prompt templates, decoding/sampling params (`temperature`, `top_p`), benchmark/prompt contamination checks, output parsing & invalid-output handling, LLM-as-a-judge bias & agreement, and distinguishing base-model vs. full-system evaluation.
+   - **Multi-Agent Systems (`multi_agent`):** Agent roles/capabilities, communication topology, shared vs. private state, routing/conflict resolution, termination conditions, single-agent baseline, and **computational budget fairness** (verifying whether gains stem from coordination rather than more LLM calls, tokens, or agents).
+   - **Qualitative & Theoretical (`qualitative`, `theoretical`):** For qualitative studies, check sampling, protocols, coding, reflexivity, triangulation, and trustworthiness. **NEVER** force quantitative statistical significance tests or experimental datasets onto qualitative or pure theoretical studies.
+4. **Apply Methodological Voice & Tense Check:** Use **active voice / "we"** when describing the authors' own methodological decisions, design choices, and original procedures (avoiding ambiguous passive voice where agency matters). Use **Past Simple** for executed study procedures (*collected*, *split*, *trained*, *evaluated*) and **Present Simple** for established mathematical equations or standard definitions (*is defined as*, *denotes*).
+5. **Gate Rule Before Rewriting:** Classify every absent detail as **(a) missing from draft**, **(b) genuinely unavailable** (e.g., closed proprietary API weights), or **(c) not applicable to design**. For threats to validity, strictly separate *mitigations actually performed* from *residual limitations* (never invent unperformed mitigations). Only produce polished prose for complete sections—insert **no invented defaults**.
 
 ### B. Auditing & Verification Rules (Checklist)
 
@@ -63,6 +68,10 @@ version: 1.1.0
 **Precedence Tie-Breaker:**
 - **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
 - **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
+**Severity Priority Tiering:** Order issues strictly as **(1) Scientific Integrity / Fabrication → (2) Evidence or Methodological Error → (3) Blocking Missing Information → (4) Clarity / Discoverability → (5) Stylistic Preference**. Never elevate a stylistic preference (or minor voice preference) to `FAIL` or `EVIDENCE_MISMATCH`.
+
+**False-Positive Prevention & Valid Exceptions:** If `draft_methodology` already satisfies `M1–M7` for its design/domain, recommend preserving it unchanged (`No revision required`). Never force quantitative benchmarks onto qualitative/theoretical designs or treat genuinely unavailable closed-model weights as author omissions; distinguish *"absent from supplied excerpt"* from *"genuinely missing from the paper."*
 
 ---
 
