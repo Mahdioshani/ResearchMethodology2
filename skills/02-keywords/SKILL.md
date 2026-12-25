@@ -1,7 +1,7 @@
 ---
 name: 02-keywords
 description: Extracts core problem, domain, and method concepts from academic text to produce 5–7 searchable, deduplicated indexing keywords and audits proposed keyword lists for synonyms, overly broad terms, irrelevant tags, and title redundancy.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Keywords Extraction & Indexing Audit Skill (`02-keywords`)
@@ -71,6 +71,10 @@ When `initial_keywords` is provided, evaluate **every single item** individually
 - Return **`NEEDS_MORE_INFO`** if `source_text` is missing or too short (e.g., only a 1-line title or placeholder) to verify topical grounding and extract 5–7 meaningful concepts.
 - Return **`EVIDENCE_MISMATCH`** if `initial_keywords` contains one or more **irrelevant/ungrounded**, **synonymous/duplicate**, or **overly broad** items that misrepresent or degrade indexing accuracy (audit table explicitly isolates every flaw).
 - Return **`COMPLETE`** if `source_text` is sufficient and the supplied/proposed list passes `K1–K6` with zero unresolved defects.
+
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
 
 ---
 

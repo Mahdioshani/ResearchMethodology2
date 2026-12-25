@@ -9,7 +9,7 @@
 ```yaml
 name: 01-title
 description: Drafts concise, searchable academic paper titles using the 4-element A/B/C/D construction method and audits proposed titles for strict evidence-to-claim alignment, trimming discipline, and PRISMA systematic-review labeling.
-version: 1.0.0
+version: 1.1.0
 ```
 
 # Title Drafting & Evidence-Alignment Skill (`01-title`)
@@ -86,6 +86,10 @@ Evaluate any `proposed_title` (and every newly drafted candidate) against all ei
 - Return **`EVIDENCE_MISMATCH`** if `proposed_title` exists and fails `T6` (causal overclaim) or asserts scope/results/PRISMA status contradicted by the input.
 - Return **`COMPLETE`** if all required inputs are present and no `T6` mismatch exists (minor trimming improvements can still be noted as `WARN` items).
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -112,10 +116,10 @@ Use this exact Markdown template with zero extra sections outside it:
 | T2 | A/B/C/D Coverage | ... | ... |
 | T3 | Redundant Openers | ... | ... |
 | T4 | Promotional / Hype Language | ... | ... |
-| T5 | Jargon & Unexplained Acronyms | ... | ... |
+| T5 | Jargon, Acronyms & Noun Stacks | ... | ... |
 | T6 | Evidence-to-Claim Alignment | ... | ... |
 | T7 | PRISMA Systematic Review Label | ... | ... |
-| T8 | Conciseness & Limit Compliance | ... | ... |
+| T8 | Conciseness, Subtitle & Limit Compliance | ... | ... |
 
 **Evidence-Alignment Explanation:**
 <Explicit explanation of why the proposed title's claim strength matches or violates the actual study design. If `EVIDENCE_MISMATCH`, name the exact offending verb/phrase and state the strongest claim tier supported by the design.>
@@ -189,10 +193,10 @@ Use this exact Markdown template with zero extra sections outside it:
 | T2 | A/B/C/D Coverage | `FAIL` | Includes **A** (comment density and post-release software defects) and an overstated **B** ("How ... Reduces"), but omits **C** (correlation/regression analysis) and **D** (open-source Python repositories on GitHub, 2023–2024). |
 | T3 | Redundant Openers | `FAIL` | Begins with the dead-weight filler phrase `"A Novel Study of How"`, delaying the primary search keywords. |
 | T4 | Promotional / Hype Language | `FAIL` | Contains promotional hype words `"Novel"` and `"Dramatically"`, violating neutral academic tone and exaggerating the moderate observed correlation (Spearman ρ = -0.34, p < 0.001). |
-| T5 | Jargon & Unexplained Acronyms | `PASS` | Uses standard software engineering terminology with no unexplained acronyms or internal lab jargon. |
+| T5 | Jargon, Acronyms & Noun Stacks | `PASS` | Uses standard software engineering terminology with no unexplained acronyms, internal lab jargon, or ambiguous 4+ unpunctuated noun stacks. |
 | T6 | Evidence-to-Claim Alignment | `FAIL` | **`EVIDENCE_MISMATCH`:** Uses the causal/directional verb phrase `"How ... Dramatically Reduces"`, which exceeds the Tier 2 correlational/observational study design. |
 | T7 | PRISMA Systematic Review Label | `N/A` | `is_systematic_review` is `false` and `study_design` is observational repository mining, not a systematic review. |
-| T8 | Conciseness & Limit Compliance | `WARN` | Meets the 16-word `venue_word_limit` at 14 words, but spends 6 words (`"A"`, `"Novel"`, `"Study"`, `"of"`, `"How"`, `"Dramatically"`) on filler/hype rather than substantive method or scope terms. |
+| T8 | Conciseness, Subtitle & Limit Compliance | `WARN` | Meets the 16-word `venue_word_limit` at 14 words with no fluff colon/subtitle, but spends 6 words (`"A"`, `"Novel"`, `"Study"`, `"of"`, `"How"`, `"Dramatically"`) on filler/hype rather than substantive method or scope terms. (Recommended Title #1 below uses a clean `Topic: Method` colon: `"Association Between Code Review Comment Density and Post-Release Defects in Open-Source Python Repositories: Regression Analysis"`.) |
 
 **Evidence-Alignment Explanation:**
 The proposed title fails `T6` because the phrase **`"How Code Review Comment Density Dramatically Reduces"`**—specifically the causal verb **`"Reduces"`** paired with the mechanism framing **`"How"`** and intensifier **`"Dramatically"`**—asserts a causal effect and overstated magnitude. However, the study design is strictly **Tier 2 (Associational / Observational / Correlational)**: cross-sectional mining of 320 GitHub repositories with **no experimental manipulation or random assignment**. Although the study reports a moderate negative correlation (Spearman ρ = -0.34, p < 0.001) after controlling for commit volume and repository age, correlation does not establish causation or directionality. Moreover, the input explicitly notes that residual confounders—specifically **developer seniority** and **automated test coverage**—were not measured. Therefore, the strongest claim supported by this design is a non-causal **association** or **correlation** between variables.

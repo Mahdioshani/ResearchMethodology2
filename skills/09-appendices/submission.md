@@ -9,7 +9,7 @@
 ```yaml
 name: 09-appendices
 description: Evaluates whether appendices are genuinely warranted (including explicit no-appendix justification), organizes supplementary materials logically, performs bidirectional 1-to-1 cross-reference audits (in-text ↔ Appendix A, B, ...), and strictly refuses to fabricate missing supplementary artifacts.
-version: 1.0.0
+version: 1.1.0
 ```
 
 # Appendices Necessity, Organization & Cross-Reference Audit Skill (`09-appendices`)
@@ -72,6 +72,10 @@ version: 1.0.0
 - Return **`EVIDENCE_MISMATCH`** if **any** in-text reference points to a missing/unprovided appendix (`BROKEN_REFERENCE`), or if an artifact label/title directly contradicts what the text claims is inside it.
 - Return **`NEEDS_MORE_INFO`** if `manuscript_excerpt_or_refs` is missing/unclear about where artifacts are mentioned, or if `supplied_supplementary_materials` has incomplete descriptions preventing necessity/labeling decisions (with no broken reference contradicting the text).
 - Return **`COMPLETE`** when either (a) all warranted appendices pass `X1–X7` bidirectionally with consistent numbering/order, or (b) zero appendices exist, zero broken references exist, and a clear No-Appendix Justification is delivered.
+
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
 
 ---
 

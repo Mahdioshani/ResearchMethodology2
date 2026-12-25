@@ -1,7 +1,7 @@
 ---
 name: 06-methodology
 description: Audits alignment between research questions and research design and checks reproducibility across sampling/splitting, instruments/environment, execution protocol, analysis pipeline, and validity/ethics/PRISMA criteria, flagging every replication break without assuming defaults.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Methodology Alignment & Reproducibility Audit Skill (`06-methodology`)
@@ -60,6 +60,10 @@ version: 1.0.0
 - Return **`NEEDS_MORE_INFO`** if **any** critical reproducibility element (sampling/splitting method, core execution step, analysis/statistical test, metric definition, or PRISMA search/screening protocol) is missing or ambiguous.
 - Return **`COMPLETE`** only when RQ ↔ Design alignment passes and an independent researcher could replicate the study without assuming any unstated default.
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -81,11 +85,11 @@ Use this exact Markdown template with zero extra sections outside it:
 | Check ID | Reproducibility Dimension | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Severity (`BLOCKER` / `MAJOR` / `MINOR` / `NONE`) | Exact Replication Break / Evidence Basis |
 | :--- | :--- | :--- | :--- | :--- |
 | M1 | RQ ↔ Research Design Alignment | ... | ... | ... |
-| M2 | Population, Dataset & Sampling / Splitting (+ Leakage) | ... | ... | ... |
+| M2 | Population, Dataset & Sampling / Splitting | ... | ... | ... |
 | M3 | Variables, Instruments & Environment Versions | ... | ... | ... |
-| M4 | Execution Protocol, Hyperparameters & Controls | ... | ... | ... |
+| M4 | Execution Protocol, Hyperparameters, Voice & Tense | ... | ... | ... |
 | M5 | Analysis Pipeline & Evaluation Metrics | ... | ... | ... |
-| M6 | Validity, Reliability, Ethics & Bias / PRISMA | ... | ... | ... |
+| M6 | Validity, Reliability, Ethics & Bias (or PRISMA) | ... | ... | ... |
 | M7 | Independent Replication Test | ... | ... | ... |
 
 ### Missing Information Requests

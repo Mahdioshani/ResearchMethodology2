@@ -1,7 +1,7 @@
 ---
 name: 08-conclusion
 description: Drafts and audits Summary & Conclusion sections enforcing Introduction symmetry, fresh paraphrasing (zero copy-paste), 1–3 major takeaways, all 6 core elements with strict verb-tense discipline, crossroads future-work litmus testing, and strict sample/domain scope boundaries.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Summary, Conclusion & Scope-Boundary Skill (`08-conclusion`)
@@ -65,6 +65,10 @@ version: 1.0.0
 - Return **`NEEDS_MORE_INFO`** if required inputs (`intro_rqs_and_objectives`, `study_sample_and_scope`, `key_findings_and_negatives`, or `study_limitations`) are missing so scope boundaries cannot be verified.
 - Return **`COMPLETE`** only when all 6 elements pass, RQs are answered faithfully, future work passes the litmus test, and every claim stays inside the verified evidence boundary.
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -91,7 +95,7 @@ Use this exact Markdown template with zero extra sections outside it:
 | C3 | 1–3 Major Takeaways & Null Honesty | ... | ... |
 | C4 | 6 Core Elements & Verb Tenses | ... | ... |
 | C5 | Future Work Litmus Test | ... | ... |
-| C6 | Strict Don'ts (No New Data / Contradictions) | ... | ... |
+| C6 | Strict Don'ts (No New Data / Contradictions / Derivations) | ... | ... |
 | C7 | Sample & Domain Scope Boundary | ... | ... |
 
 #### Overclaim / Scope-Violation Line Item Audit
@@ -100,7 +104,9 @@ Use this exact Markdown template with zero extra sections outside it:
 | ... | ... | ... | ... |
 
 ### Missing Information Requests
-- <List exact missing RQs, sample/scope limits, negative results, or study-discovered crossroads needed; or write `None.`>
+<!-- When Status is COMPLETE (or all required inputs are present), explicitly separate Blocking Missing Inputs from Optional Metadata Enrichment. -->
+- **Blocking Missing Inputs:** <`None.` if all required inputs are present, OR list exact missing RQs, sample/scope limits, negative results, or limitations.>
+- **Optional Metadata Enrichment:** <Optional excerpts (e.g., `abstract_and_intro_excerpts` for copy-paste verification) or study-discovered crossroads; or write `None.`>
 
 ### Proposed / Revised Text
 <!-- Strictly scoped to Valid Evidence Boundary; all 6 elements labeled subtly or cleanly structured in cohesive formal prose. Zero brand-new data or fabricated citations. -->

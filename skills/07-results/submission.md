@@ -9,7 +9,7 @@
 ```yaml
 name: 07-results
 description: Reports empirical findings tied directly to research questions using the 3 Informational Elements, precise trend vocabulary, and separated Generalization/Explanation/Comparison commentary, while auditing cross-consistency across prose, tables, and figure captions.
-version: 1.0.0
+version: 1.1.0
 ```
 
 # Results Reporting & Cross-Consistency Audit Skill (`07-results`)
@@ -71,6 +71,10 @@ version: 1.0.0
 - Return **`NEEDS_MORE_INFO`** if `data_tables_and_figures` or `research_questions` are missing/incomplete so findings cannot be verified.
 - Return **`COMPLETE`** only when every number reconciles 100% across all artifacts, commentary is cleanly separated from pure findings, and RQs are answered faithfully.
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -88,8 +92,8 @@ Use this exact Markdown template with zero extra sections outside it:
 
 | Check ID | Criterion | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Finding & Evidence Basis |
 | :--- | :--- | :--- | :--- |
-| R1 | RQ Alignment & Data ≠ Results | ... | ... |
-| R2 | 3 Informational Elements | ... | ... |
+| R1 | RQ Alignment, Data ≠ Results & Selectivity | ... | ... |
+| R2 | 3 Informational Elements (Paired or Grouped) | ... | ... |
 | R3 | Trend Vocabulary & Tense Discipline | ... | ... |
 | R4 | 3 Commentary Types Separation | ... | ... |
 | R5 | Cross-Consistency Audit (Prose ↔ Table ↔ Figure) | ... | ... |
@@ -162,8 +166,8 @@ Use this exact Markdown template with zero extra sections outside it:
 
 | Check ID | Criterion | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Finding & Evidence Basis |
 | :--- | :--- | :--- | :--- |
-| R1 | RQ Alignment & Data ≠ Results | `WARN` | `draft_results` synthesizes comparisons for RQ1 rather than dumping raw cells, but omits Table 1's Median Patch Edit Distance column (3, 5, 4 lines), does not reference Figure 1, and labels Model A/B as `"neural"` without stating that architecture in RQ1 or Table 1. |
-| R2 | 3 Informational Elements | `FAIL` | Sentence 1 cites Table 1 (missing Figure 1). Objective findings are fused with hype adjectives and speculation, and there is no cleanly separated commentary block tagged as Generalization, Explanation, or Comparison. |
+| R1 | RQ Alignment, Data ≠ Results & Selectivity | `WARN` | `draft_results` synthesizes comparisons for RQ1 rather than dumping raw cells, but omits Table 1's Median Patch Edit Distance column (3, 5, 4 lines), does not reference Figure 1, and labels Model A/B as `"neural"` without stating that architecture in RQ1 or Table 1. |
+| R2 | 3 Informational Elements (Paired or Grouped) | `FAIL` | Sentence 1 cites Table 1 (missing Figure 1). Objective findings are fused with hype adjectives and speculation, and there is no cleanly separated commentary block tagged as Generalization, Explanation, or Comparison (neither Paired nor Grouped layout is applied). |
 | R3 | Trend Vocabulary & Tense Discipline | `FAIL` | Element 1 (`"Table 1 shows..."`) correctly uses Present Simple for an existing table pointer (consistent with `"Table 1 summarizes..."` and `"Figure 1 presents..."` in the revised text), and Element 2 verbs (`"achieved"`, `"outperformed"`) correctly use Past Simple. However, `R3` still fails because vague hype adjectives (`"dramatic"`, `"massive"`, `"substantially"`) replace precise neutral trend terms, and unhedged causal wording (`"because its attention mechanism inherently understands project-wide invariants"`) is stated as fact. |
 | R4 | 3 Commentary Types Separation | `FAIL` | An ungrounded mechanistic claim (`"because its attention mechanism inherently understands project-wide invariants"`) is fused directly into an objective-finding sentence as stated fact, with no separated *Generalization*, *Explanation*, or *Comparison* commentary. |
 | R5 | Cross-Consistency Audit (Prose ↔ Table ↔ Figure) | `FAIL` | Hard numerical mismatch on Model B Pass@1: `draft_results` states `61.3%`, whereas `Table 1, Row "Model B", Column "Pass@1 (%)"` reports `54.0%`. Additionally, Median Patch Edit Distance values (3, 5, 4 lines) are missing from prose, and Figure 1's caption contains no numeric values to cross-check (plot image not provided). |

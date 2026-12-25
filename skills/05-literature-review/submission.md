@@ -9,7 +9,7 @@
 ```yaml
 name: 05-literature-review
 description: Synthesizes strictly supplied academic sources thematically using a comparative matrix, explains discrepancies across conflicting findings via method/sample/metric analysis, applies PRISMA systematic rigor when applicable, and enforces zero-hallucination citation traceability.
-version: 1.0.0
+version: 1.1.0
 ```
 
 # Literature Review Synthesis & Citation-Traceability Skill (`05-literature-review`)
@@ -86,6 +86,10 @@ version: 1.0.0
 - Return **`NEEDS_MORE_INFO`** if `source_summaries` is empty/too sparse (e.g., fewer than 2 sources for a comparative synthesis), or if `is_systematic_review = true` and `prisma_details` omits mandatory flow counts, eligibility criteria, or risk-of-bias info.
 - Return **`COMPLETE`** when all supplied sources are synthesized thematically, discrepancies are explained accurately from input facts, and 100% of citations trace to `source_summaries`.
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -105,10 +109,10 @@ Use this exact Markdown template with zero extra sections outside it:
 
 | Check ID | Criterion | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Finding & Evidence Basis |
 | :--- | :--- | :--- | :--- |
-| L1 | Topic-Centric Synthesis (No Laundry List) | ... | ... |
+| L1 | Topic-Centric Synthesis & Selection Transparency | ... | ... |
 | L2 | Comparative Matrix Completeness | ... | ... |
 | L3 | Discrepancy / Conflict Analysis | ... | ... |
-| L4 | PRISMA Systematic Rigor | ... | ... |
+| L4 | PRISMA 2020 Systematic Rigor | ... | ... |
 | L5 | Gap-to-Positioning Alignment | ... | ... |
 | L6 | Strict Citation Traceability | ... | ... |
 
@@ -178,10 +182,10 @@ Use this exact Markdown template with zero extra sections outside it:
 
 | Check ID | Criterion | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Finding & Evidence Basis |
 | :--- | :--- | :--- | :--- |
-| L1 | Topic-Centric Synthesis (No Laundry List) | `PASS` | Proposed text synthesizes `Chen2023` and `Alvarez2024` side-by-side by theme (productivity/speed, code quality/defects, diagnostic drivers of divergence, and bounded gaps/positioning) rather than as consecutive single-author summaries. No `draft_review` was supplied to audit. |
+| L1 | Topic-Centric Synthesis & Selection Transparency | `PASS` | Proposed text synthesizes `Chen2023` and `Alvarez2024` side-by-side by theme (productivity/speed, code quality/defects, diagnostic drivers of divergence, and bounded gaps/positioning) rather than as consecutive single-author summaries, and transparently bounds selection scope to the two supplied summaries. No `draft_review` was supplied to audit. |
 | L2 | Comparative Matrix Completeness | `PASS` | Both supplied sources are mapped across method/design, sample/size, context/assumptions, metrics/findings, and reported limitations. Missing attributes (including `Chen2023` limitations) are explicitly marked `Not reported in input` without fabrication. |
 | L3 | Discrepancy / Conflict Analysis | `PASS` | Explicitly identifies conflicting findings on both productivity (31% faster vs. 8% slower cycle time) and code quality (no statistically significant difference in unit-test pass rate vs. +14% post-merge defect density) and analyzes all four diagnostic axes (sample/dataset, method/protocol, metric/measurement, contextual assumptions) with hedged wording. |
-| L4 | PRISMA Systematic Rigor | `N/A` | `is_systematic_review` is explicitly `false`. |
+| L4 | PRISMA 2020 Systematic Rigor | `N/A` | `is_systematic_review` is explicitly `false`. |
 | L5 | Gap-to-Positioning Alignment | `PASS` | Positioning directly maps `current_study_positioning` onto documented matrix gaps (mid-to-senior developers, both greenfield Python modules and legacy Java services, controlled 12-week crossover design, simultaneous short-term task time and post-merge defect density tracking) while explicitly bounding the gap to the two reviewed input sources. |
 | L6 | Strict Citation Traceability | `PASS` | 100% of citations in the proposed text (`19 / 19` occurrences; `2 / 2` unique keys: `Chen2023`, `Alvarez2024`) resolve verbatim to `source_summaries`, with zero unprovided authors, years, venues, DOIs, tool names, or benchmarks. No `draft_review` was supplied. |
 

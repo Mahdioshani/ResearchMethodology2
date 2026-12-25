@@ -9,7 +9,7 @@
 ```yaml
 name: 03-abstract
 description: Drafts concise, self-contained academic abstracts (50–150 words) using the 5-element BPMRC framework with strict verb-tense discipline and audits every metric, sample size, and claim against the source paper body.
-version: 1.0.0
+version: 1.1.0
 ```
 
 # Abstract Drafting & Body-Reconciliation Skill (`03-abstract`)
@@ -78,6 +78,10 @@ version: 1.0.0
 - Return **`EVIDENCE_MISMATCH`** if `draft_abstract` contains fabricated/contradictory numbers, unsupported claims, or metrics conflicting with `paper_body_excerpt`.
 - Return **`COMPLETE`** only when all BPMRC elements are grounded, reconciled 100% against the body, self-contained, tense-clean, and within the word limit.
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -97,7 +101,7 @@ Use this exact Markdown template with zero extra sections outside it:
 | :--- | :--- | :--- | :--- |
 | A1 | Abstract vs. Summary | ... | ... |
 | A2 | Word Count Discipline | ... | ... |
-| A3 | Self-Contained Rule (no citations/refs/undefined acronyms) | ... | ... |
+| A3 | Self-Contained Rule | ... | ... |
 | A4 | BPMRC Structural Completeness | ... | ... |
 | A5 | Verb Tense & Signal Words | ... | ... |
 | A6 | Factual Results vs. Tentative Conclusion | ... | ... |
@@ -115,6 +119,11 @@ Use this exact Markdown template with zero extra sections outside it:
 <!-- STRICT RULE: If Status is NEEDS_MORE_INFO (especially when Results are missing), DO NOT draft a partial abstract with placeholders or invented numbers. Write exactly why drafting is halted. -->
 <Full publication-ready abstract (50–150 words) OR exact hold notice:>
 *Draft withheld: cannot generate a valid abstract without verified Results/Conclusion evidence.*
+
+#### Graphical Abstract Blueprint (Include ONLY if include_graphical_abstract_note = true and Status = COMPLETE)
+- **Panel 1 — Gap/Problem:** <visual element summarizing verified problem/gap>
+- **Panel 2 — Method/Protocol:** <visual element summarizing verified method/design>
+- **Panel 3 — Key Results/Takeaway:** <visual element showing strictly verified metrics/outcomes>
 ```
 
 ---
@@ -165,7 +174,7 @@ Use this exact Markdown template with zero extra sections outside it:
 | :--- | :--- | :--- | :--- |
 | A1 | Abstract vs. Summary | `FAIL` | `results_findings` is absent ("experimental evaluation logs have not been supplied yet"), and `conclusion_implications` asks for a speculative conclusion based on an assumed "expected speedup and accuracy drop" rather than concrete empirical findings. |
 | A2 | Word Count Discipline | `N/A` | Draft is withheld pending verified Results and Conclusion evidence; target maximum is `150` words (`venue_word_limit`: 150; default range: `50–150` words). |
-| A3 | Self-Contained Rule (no citations/refs/undefined acronyms) | `WARN` | No `draft_abstract` was supplied; no citations, equations, or figure/table/section references appear in the inputs. However, input fields contain undefined abbreviations/acronyms (`FP16`, `GPU`, `INT8`, `VRAM`) that must be spelled out on first use (or written in full) when drafting. |
+| A3 | Self-Contained Rule | `WARN` | No `draft_abstract` was supplied; no citations, equations, or figure/table/section references appear in the inputs. However, input fields contain undefined abbreviations/acronyms (`FP16`, `GPU`, `INT8`, `VRAM`) that must be spelled out on first use (or written in full) when drafting. |
 | A4 | BPMRC Structural Completeness | `FAIL` | Background (`B`), Purpose (`P`), and Methodology (`M`) are provided, but mandatory Results (`R`) and Conclusion/Implications (`C`) are missing, triggering `NEEDS_MORE_INFO`. |
 | A5 | Verb Tense & Signal Words | `WARN` | No `draft_abstract` exists to check prose tense. In the supplied inputs, `background_context` uses present tense (*improve*, *demands*, *exhibits*), `purpose_statement` uses present tense (*evaluates*), and `methodology_summary` uses past tense (*applied*, *benchmarked*, *recorded*); `results_findings` and `conclusion_implications` are absent. Tense consistency for Purpose must be finalized when drafting. |
 | A6 | Factual Results vs. Tentative Conclusion | `FAIL` | Factual outcomes cannot be separated from hedged interpretation because both `results_findings` and `conclusion_implications` are missing; requesting a "plausible conclusion" from unverified expectations violates Section 5 anti-hallucination guardrails. |

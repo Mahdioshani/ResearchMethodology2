@@ -72,6 +72,24 @@ A standalone, testable collection of **9 graduate-level Research Methodology / S
 
 ---
 
+## Recommended Writing-Order Pipeline & Cross-Skill Handoffs
+
+In empirical research writing, **writing order differs from reading order**. Execute the skills from verified methods and evidence outward to framing and discovery metadata:
+
+```text
+06-methodology  →  07-results  →  05-literature-review & 04-introduction  →  08-conclusion  →  03-abstract  →  01-title & 02-keywords  →  09-appendices
+```
+
+| Source Skill Output | Downstream Skill(s) | Handoff Artifact / Verification Contract |
+| :--- | :--- | :--- |
+| `04-introduction` (RQs & scope) | `06-methodology`, `07-results`, `08-conclusion` | Exact RQ list drives RQ ↔ Design alignment (`M1`), RQ-mapped findings (`R1`), and symmetric closing answers (`C1`). |
+| `05-literature-review` (comparative matrix) | `04-introduction` | Verified prior-work limits and citations substantiate the M2 overview and M3 research gap (`I3`, `I4`). |
+| `06-methodology` (reproducible protocol) | `07-results`, `09-appendices` | Exact metric definitions, sample `N`, and baselines govern Results reconciliation; bulky configs/search strings route to Appendices. |
+| `07-results` (verified findings & tables) | `03-abstract`, `08-conclusion`, `09-appendices` | Reconciled numbers populate Abstract metrics (`A7`) and 1–3 Conclusion takeaways (`C3`); raw matrices move out to Appendices (`X1`). |
+| `01-title` (final trimmed title) | `02-keywords` | Final title tokens guide keyword complementarity to avoid redundant verbatim overlap (`K5`). |
+
+---
+
 ## Mandatory Skill Schema
 
 Every `SKILL.md` starts with YAML frontmatter (`name`, `description`, `version`) followed by five standardized sections:
@@ -110,6 +128,19 @@ py scripts/build_submissions.py
 ```
 
 The script requires only the Python 3 standard library (`pathlib`, `re`, `__future__`).
+
+### 4. Validating Repository Integrity
+Run the stdlib-only validator after any edit to confirm YAML frontmatter, mandatory sections, 1-to-1 Check ID / Criterion sync (`3B ↔ Section 4 ↔ test-example.md`), valid status tokens, absence of stray placeholders/secrets, and byte-for-byte `submission.md` freshness:
+
+```bash
+python3 scripts/validate_repo.py
+```
+
+On Windows with the `py` launcher:
+
+```powershell
+py scripts/validate_repo.py
+```
 
 ---
 

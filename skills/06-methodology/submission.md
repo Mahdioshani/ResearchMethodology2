@@ -9,7 +9,7 @@
 ```yaml
 name: 06-methodology
 description: Audits alignment between research questions and research design and checks reproducibility across sampling/splitting, instruments/environment, execution protocol, analysis pipeline, and validity/ethics/PRISMA criteria, flagging every replication break without assuming defaults.
-version: 1.0.0
+version: 1.1.0
 ```
 
 # Methodology Alignment & Reproducibility Audit Skill (`06-methodology`)
@@ -68,6 +68,10 @@ version: 1.0.0
 - Return **`NEEDS_MORE_INFO`** if **any** critical reproducibility element (sampling/splitting method, core execution step, analysis/statistical test, metric definition, or PRISMA search/screening protocol) is missing or ambiguous.
 - Return **`COMPLETE`** only when RQ ↔ Design alignment passes and an independent researcher could replicate the study without assuming any unstated default.
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -89,11 +93,11 @@ Use this exact Markdown template with zero extra sections outside it:
 | Check ID | Reproducibility Dimension | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Severity (`BLOCKER` / `MAJOR` / `MINOR` / `NONE`) | Exact Replication Break / Evidence Basis |
 | :--- | :--- | :--- | :--- | :--- |
 | M1 | RQ ↔ Research Design Alignment | ... | ... | ... |
-| M2 | Population, Dataset & Sampling / Splitting (+ Leakage) | ... | ... | ... |
+| M2 | Population, Dataset & Sampling / Splitting | ... | ... | ... |
 | M3 | Variables, Instruments & Environment Versions | ... | ... | ... |
-| M4 | Execution Protocol, Hyperparameters & Controls | ... | ... | ... |
+| M4 | Execution Protocol, Hyperparameters, Voice & Tense | ... | ... | ... |
 | M5 | Analysis Pipeline & Evaluation Metrics | ... | ... | ... |
-| M6 | Validity, Reliability, Ethics & Bias / PRISMA | ... | ... | ... |
+| M6 | Validity, Reliability, Ethics & Bias (or PRISMA) | ... | ... | ... |
 | M7 | Independent Replication Test | ... | ... | ... |
 
 ### Missing Information Requests
@@ -154,11 +158,11 @@ Use this exact Markdown template with zero extra sections outside it:
 | Check ID | Reproducibility Dimension | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Severity (`BLOCKER` / `MAJOR` / `MINOR` / `NONE`) | Exact Replication Break / Evidence Basis |
 | :--- | :--- | :--- | :--- | :--- |
 | M1 | RQ ↔ Research Design Alignment | `WARN` | `MAJOR` | The comparative benchmark design fits RQ1 conceptually, but RQ1's phrase *"more accurately"* is mapped only to an unspecified *"F1-score"*, the baseline *"rule-based static analyzer"* is unnamed, and *"significantly outperforms"* lacks an operational statistical comparison rule. |
-| M2 | Population, Dataset & Sampling / Splitting (+ Leakage) | `FAIL` | `BLOCKER` | Draft states only *"a public NVD-linked dataset containing 6,200 labeled C/C++ functions collected from open-source commits."* Omitted: exact dataset name/version/citation/license, class balance (vulnerable vs. non-vulnerable counts), eligibility/exclusion criteria, sampling method, train/validation/test split ratios or cross-validation scheme, and **all data-leakage guards** (exact/near-duplicate removal, repository/project/commit/pre- vs. post-patch grouping, and temporal splitting). |
+| M2 | Population, Dataset & Sampling / Splitting | `FAIL` | `BLOCKER` | Draft states only *"a public NVD-linked dataset containing 6,200 labeled C/C++ functions collected from open-source commits."* Omitted: exact dataset name/version/citation/license, class balance (vulnerable vs. non-vulnerable counts), eligibility/exclusion criteria, sampling method, train/validation/test split ratios or cross-validation scheme, and **all data-leakage guards** (exact/near-duplicate removal, repository/project/commit/pre- vs. post-patch grouping, and temporal splitting). |
 | M3 | Variables, Instruments & Environment Versions | `FAIL` | `MAJOR` | Draft specifies *"single NVIDIA A100 GPU (40 GB)"*, *"Python 3.11"*, *"PyTorch 2.2"*, and *"`microsoft/codebert-base` checkpoint"*. Omitted: patch versions (`3.11.x`, `2.2.x`), CUDA/cuDNN/OS versions, CPU/RAM specs, exact library versions for tokenization/training/evaluation/statistics, checkpoint revision hash, explicit variable definitions (independent, dependent, control, label encoding), and the **baseline instrument** (tool name, exact version, rule set/configuration, and runtime dependencies). |
-| M4 | Execution Protocol, Hyperparameters & Controls | `FAIL` | `BLOCKER` | Draft states only *"fine-tuned the model for 5 epochs with a learning rate of 2e-5 and batch size 16."* Omitted: chronological preprocessing and tokenization pipeline (truncation/padding/max length for long C/C++ functions), optimizer and its parameters, loss function (and any class-imbalance handling), LR schedule/warmup, weight decay, dropout, gradient accumulation/clipping, precision mode, classification head architecture, checkpoint selection rule, tuning procedure/budget, baseline invocation/context parity (standalone functions vs. full repository/headers) and alert-to-label mapping, decision threshold, random seeds, and number of repeated runs. |
+| M4 | Execution Protocol, Hyperparameters, Voice & Tense | `FAIL` | `BLOCKER` | Draft states only *"fine-tuned the model for 5 epochs with a learning rate of 2e-5 and batch size 16."* Omitted: chronological preprocessing and tokenization pipeline (truncation/padding/max length for long C/C++ functions), optimizer and its parameters, loss function (and any class-imbalance handling), LR schedule/warmup, weight decay, dropout, gradient accumulation/clipping, precision mode, classification head architecture, checkpoint selection rule, tuning procedure/budget, baseline invocation/context parity (standalone functions vs. full repository/headers) and alert-to-label mapping, decision threshold, random seeds, and number of repeated runs. **Voice & tense check:** active voice (`"We used"`, `"We fine-tuned"`) properly marks author decisions, and Past Simple matches completed procedures; however, `"We will report..."` introduces **future-tense drift** inside a completed past-tense methodology description and should be revised to Past Simple (*"We evaluated..."* / *"We tested..."*) once executed. |
 | M5 | Analysis Pipeline & Evaluation Metrics | `FAIL` | `BLOCKER` | Draft states only *"using F1-score. We will report whether CodeBERT significantly outperforms the baseline."* Omitted: exact F1-score definition (binary positive-class vs. macro/micro/weighted), positive-class label definition, probability-to-class thresholding protocol, aggregation rules across runs/folds/projects, handling of failed parses/timeouts/truncations, **statistical test name**, unit of analysis (function vs. commit vs. project vs. run), assumption checks (normality, independence, homoscedasticity), one- vs. two-sided test specification, significance threshold (`α`), multiple-comparison correction, effect-size metric, and confidence intervals / uncertainty quantification. |
-| M6 | Validity, Reliability, Ethics & Bias / PRISMA | `FAIL` | `MAJOR` | PRISMA checks are **`N/A`** (`is_systematic_review = false`). For validity, reliability, and ethics in `ml_ai` vulnerability detection, the draft omits internal validity threats (leakage, NVD-linked label noise, tuning imbalance), external validity threats (project/language/commit generalizability), construct validity threats (function-level vs. inter-procedural static analysis, single-metric framing), conclusion validity threats (stochasticity, statistical power), label reliability verification/inter-rater agreement (or cited validation), dataset/repository licensing compliance, responsible dual-use/security considerations, and bias/conflict controls. |
+| M6 | Validity, Reliability, Ethics & Bias (or PRISMA) | `FAIL` | `MAJOR` | PRISMA checks are **`N/A`** (`is_systematic_review = false`). For validity, reliability, and ethics in `ml_ai` vulnerability detection, the draft omits internal validity threats (leakage, NVD-linked label noise, tuning imbalance), external validity threats (project/language/commit generalizability), construct validity threats (function-level vs. inter-procedural static analysis, single-metric framing), conclusion validity threats (stochasticity, statistical power), label reliability verification/inter-rater agreement (or cited validation), dataset/repository licensing compliance, responsible dual-use/security considerations, and bias/conflict controls. |
 | M7 | Independent Replication Test | `FAIL` | `BLOCKER` | An independent researcher cannot replicate the study from the draft alone without inventing critical parameters across M2–M6: dataset identity and splits, leakage prevention, static analyzer identity and configuration, preprocessing and optimizer settings, random seeds and run counts, F1 variant, and the statistical significance test. |
 
 ### Missing Information Requests

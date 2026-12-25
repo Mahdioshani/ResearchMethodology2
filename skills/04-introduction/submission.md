@@ -9,7 +9,7 @@
 ```yaml
 name: 04-introduction
 description: Structures academic paper introductions using the hourglass funnel and 5-Move Framework (M1–M5), checks M1–M3 maturity balance and PRISMA rationale/objectives, audits paragraph-to-paragraph cohesion, and rejects unsupported M3 research gaps.
-version: 1.0.0
+version: 1.1.0
 ```
 
 # Introduction Structure, Gap-Evidence & Cohesion Skill (`04-introduction`)
@@ -86,6 +86,10 @@ version: 1.0.0
 - Return **`EVIDENCE_MISMATCH`** if `draft_introduction` or `research_gap_claim` asserts an unsubstantiated/unsupported M3 gap (lacking citations/concrete evidence of what prior works lack) or states fabricated statistics/prior-work claims.
 - Return **`NEEDS_MORE_INFO`** if required input fields (`topic_and_importance`, `prior_work_summaries`, `research_gap_claim`, or `research_purpose_and_rq`) are missing or empty so a valid grounded introduction cannot be drafted.
 - Return **`COMPLETE`** only when M1–M4 are grounded with traceable evidence, gap justification is substantiated, cohesion is verified, and no unsupported claims remain.
+
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
 
 ---
 

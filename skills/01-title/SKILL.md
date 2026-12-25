@@ -1,7 +1,7 @@
 ---
 name: 01-title
 description: Drafts concise, searchable academic paper titles using the 4-element A/B/C/D construction method and audits proposed titles for strict evidence-to-claim alignment, trimming discipline, and PRISMA systematic-review labeling.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Title Drafting & Evidence-Alignment Skill (`01-title`)
@@ -78,6 +78,10 @@ Evaluate any `proposed_title` (and every newly drafted candidate) against all ei
 - Return **`EVIDENCE_MISMATCH`** if `proposed_title` exists and fails `T6` (causal overclaim) or asserts scope/results/PRISMA status contradicted by the input.
 - Return **`COMPLETE`** if all required inputs are present and no `T6` mismatch exists (minor trimming improvements can still be noted as `WARN` items).
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -104,10 +108,10 @@ Use this exact Markdown template with zero extra sections outside it:
 | T2 | A/B/C/D Coverage | ... | ... |
 | T3 | Redundant Openers | ... | ... |
 | T4 | Promotional / Hype Language | ... | ... |
-| T5 | Jargon & Unexplained Acronyms | ... | ... |
+| T5 | Jargon, Acronyms & Noun Stacks | ... | ... |
 | T6 | Evidence-to-Claim Alignment | ... | ... |
 | T7 | PRISMA Systematic Review Label | ... | ... |
-| T8 | Conciseness & Limit Compliance | ... | ... |
+| T8 | Conciseness, Subtitle & Limit Compliance | ... | ... |
 
 **Evidence-Alignment Explanation:**
 <Explicit explanation of why the proposed title's claim strength matches or violates the actual study design. If `EVIDENCE_MISMATCH`, name the exact offending verb/phrase and state the strongest claim tier supported by the design.>

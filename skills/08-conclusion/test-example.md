@@ -33,7 +33,7 @@
 | C3 | 1–3 Major Takeaways & Null Honesty | `FAIL` | Fails to distill the verified empirical takeaways and suppresses the null unassisted timed exam outcome (no statistically significant difference, `p = 0.42`) as well as the post-hoc hint-reliance trade-off. |
 | C4 | 6 Core Elements & Verb Tenses | `FAIL` | Omits Element 1 (main objective/RQ restatement), Element 2 (guided-practice timing and null exam findings), Element 3 (bounded interpretation), and Element 4 (limitations and fair self-critique). Uses absolute present-tense claims (*"proves"*, *"definitively transform"*) instead of past simple for objectives/findings and hedged modals for interpretation/implications. |
 | C5 | Future Work Litmus Test | `FAIL` | Uses generic pre-study platitudes (*"use larger datasets and test newer deep learning models"*) and ignores the genuine crossroads discovered during the study (students requesting >5 consecutive hints per exercise performed worse on subsequent unassisted exam problems). |
-| C6 | Strict Don'ts (No New Data / Contradictions) | `FAIL` | Contradicts `key_findings_and_negatives` by asserting *"dramatically boosted learning outcomes"* despite no statistically significant difference in unassisted timed exam scores (`p = 0.42`), and introduces an unsupported claim about replacing traditional teaching assistants (who were not the study comparator). |
+| C6 | Strict Don'ts (No New Data / Contradictions / Derivations) | `FAIL` | Contradicts `key_findings_and_negatives` by asserting *"dramatically boosted learning outcomes"* despite no statistically significant difference in unassisted timed exam scores (`p = 0.42`), and introduces an unsupported claim about replacing traditional teaching assistants (who were not the study comparator). |
 | C7 | Sample & Domain Scope Boundary | `FAIL` | Severely overgeneralizes a 6-week quasi-experimental unit (`N = 35` undergraduates, one introductory algorithms course, one public university, Python recursion only) to *"worldwide for all learners across every programming language and professional software engineering setting"* and *"universities everywhere"*. |
 
 #### Overclaim / Scope-Violation Line Item Audit
@@ -47,8 +47,9 @@
 | "Future work should use larger datasets and test newer deep learning models." | `GENERIC_FUTURE_WORK` | Generic pre-study cliché that fails the crossroads litmus test and overlooks the unexpected post-hoc log finding. | Replace with targeted investigation of the discovered trade-off between >5 consecutive AI hint requests per exercise and weaker subsequent unassisted exam performance. |
 
 ### Missing Information Requests
-- Can you share the Abstract and Introduction excerpts (`abstract_and_intro_excerpts`) so copy-paste overlap (`C2`) can be verified?
-- Note: All required inputs (`intro_rqs_and_objectives`, `study_sample_and_scope`, `key_findings_and_negatives`, `study_limitations`) and `discovered_crossroads` are present, so a scope-bounded revision is provided below.
+- **Blocking Missing Inputs:** None. (All 4 required inputs—`intro_rqs_and_objectives`, `study_sample_and_scope`, `key_findings_and_negatives`, and `study_limitations`—plus `discovered_crossroads` are present, so a scope-bounded revision is provided below.)
+- **Optional Metadata Enrichment:**
+  - Can you share the Abstract and Introduction excerpts (`abstract_and_intro_excerpts`) so copy-paste overlap (`C2`) can be verified?
 
 ### Proposed / Revised Text
 This 6-week quasi-experimental unit investigated whether access to a hint-based AI debugging tutor improved recursion base-case error resolution and unassisted timed exam scores compared with standard documentation among 35 undergraduate Computer Science students enrolled in one introductory algorithms course at a single public university.

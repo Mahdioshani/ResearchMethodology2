@@ -1,7 +1,7 @@
 ---
 name: 05-literature-review
 description: Synthesizes strictly supplied academic sources thematically using a comparative matrix, explains discrepancies across conflicting findings via method/sample/metric analysis, applies PRISMA systematic rigor when applicable, and enforces zero-hallucination citation traceability.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Literature Review Synthesis & Citation-Traceability Skill (`05-literature-review`)
@@ -78,6 +78,10 @@ version: 1.0.0
 - Return **`NEEDS_MORE_INFO`** if `source_summaries` is empty/too sparse (e.g., fewer than 2 sources for a comparative synthesis), or if `is_systematic_review = true` and `prisma_details` omits mandatory flow counts, eligibility criteria, or risk-of-bias info.
 - Return **`COMPLETE`** when all supplied sources are synthesized thematically, discrepancies are explained accurately from input facts, and 100% of citations trace to `source_summaries`.
 
+**Precedence Tie-Breaker:**
+- **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
+- **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
 ---
 
 ## 4. Output Format
@@ -97,10 +101,10 @@ Use this exact Markdown template with zero extra sections outside it:
 
 | Check ID | Criterion | Result (`PASS` / `FAIL` / `WARN` / `N/A`) | Finding & Evidence Basis |
 | :--- | :--- | :--- | :--- |
-| L1 | Topic-Centric Synthesis (No Laundry List) | ... | ... |
+| L1 | Topic-Centric Synthesis & Selection Transparency | ... | ... |
 | L2 | Comparative Matrix Completeness | ... | ... |
 | L3 | Discrepancy / Conflict Analysis | ... | ... |
-| L4 | PRISMA Systematic Rigor | ... | ... |
+| L4 | PRISMA 2020 Systematic Rigor | ... | ... |
 | L5 | Gap-to-Positioning Alignment | ... | ... |
 | L6 | Strict Citation Traceability | ... | ... |
 
