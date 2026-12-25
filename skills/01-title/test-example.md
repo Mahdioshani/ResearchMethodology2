@@ -21,6 +21,7 @@
 ### Audit Findings & Evidence Check
 
 - **Detected Study Design Tier:** Tier 2 — Correlational, cross-sectional observational mining of software repositories with no experimental manipulation or random assignment; supports associational/correlational claims only, not causal claims.
+- **Alignment Confidence:** `VERIFIED` (RQ, study design, method, scope, and `key_findings_summary` supplied)
 - **A/B/C/D Decomposition (from provided input):**
   - **A (Product / Object):** Code review comment density and post-release defect reports
   - **B (Objective / Purpose):** Examine whether higher code review comment density is associated with fewer post-release defect reports (non-causal associational objective)

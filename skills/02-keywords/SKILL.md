@@ -1,7 +1,7 @@
 ---
 name: 02-keywords
 description: Extracts core problem, domain, and method concepts from academic text to produce 5–7 searchable, deduplicated indexing keywords and audits proposed keyword lists for synonyms, overly broad terms, irrelevant tags, and title redundancy.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Keywords Extraction & Indexing Audit Skill (`02-keywords`)
@@ -52,7 +52,8 @@ version: 1.1.0
    - If `paper_title` is provided, compare every candidate against the title tokens.
    - Prefer high-value synonyms, method terms, or sub-domain terms **not already verbatim in the title** so readers querying alternate phrasing still discover the paper. (Allow a minimal number of core anchor terms to overlap only if no accurate grounded alternative exists, and explicitly note the overlap.)
 5. **Enforce Quantity Target:** Select **5–7 keywords** (or `target_count_range` if explicitly specified). Confirm balanced coverage across Problem, Domain, and Method.
-6. **Groundness Check:** Verify every final keyword maps verbatim or conceptually to an explicit phrase inside `source_text`.
+6. **Groundness & Vocabulary-Label Check:** Verify every final keyword maps verbatim or conceptually to completed work in `source_text` (not future-work-only mentions). Explicitly label terms as **suggested indexing terms** unless a **verified controlled vocabulary** (ACM CCS, IEEE taxonomy, MeSH) was supplied in the input.
+7. **Optional Multilingual Equivalence (Persian–English):** When bilingual keywords are requested, preserve established disciplinary equivalents, avoid unnatural literal translations, maintain 1-to-1 cross-language consistency, and retain standard English technical terms (or accepted loanwords) where customary in the field.
 
 ### B. Auditing & Verification Rules (Checklist)
 
@@ -60,9 +61,9 @@ When `initial_keywords` is provided, evaluate **every single item** individually
 
 | Check ID | Criterion | Pass Condition | Action / Trigger |
 | :--- | :--- | :--- | :--- |
-| `K1` | **Topical Relevance (Grounded in Text)** | Term directly reflects a core problem, domain, or method present in `source_text`. | If absent from text or unrelated → **`Remove`** (irrelevant / ungrounded). |
+| `K1` | **Topical Relevance (Grounded in Text)** | Term directly reflects a core problem, domain, or method actually executed in `source_text`. | Absent/unrelated terms, **future-work-only keywords**, or terms implying unperformed methods → **`Remove`**. |
 | `K2` | **Specificity Balance** | Concise 1–3 word searchable indexing phrase at mid-level specificity. | If umbrella word (e.g., *Computer*, *Data*, *Research*) → **`Remove`** (too broad). If long/idiosyncratic phrase → **`Merge`** or replace with standard shorter term. |
-| `K3` | **Synonym / Near-Duplicate Control** | Represents a distinct conceptual cluster. | If duplicate, acronym-pair, or synonym of another item → **`Merge`** into one canonical form (specify target form). |
+| `K3` | **Synonym / Near-Duplicate Control** | Represents a distinct conceptual cluster. | Duplicate, acronym-pair, or synonym → **`Merge`** into one canonical form. **Exception:** do NOT auto-merge related terms representing scientifically distinct dimensions (e.g., `Large Language Models` vs. `Multi-Agent Coordination`). |
 | `K4` | **Spelling & Acronym Normalization** | Consistent capitalization, singular/plural form, and spelling locale; no unexplained obscure acronyms. | Standardize form and record the canonical normalization note. |
 | `K5` | **Title Complementarity** | Adds discoverability beyond verbatim title words where possible. | Flag verbatim title duplicates; suggest grounded complementary alternatives if available. |
 | `K6` | **Quantity Target (5–7 Keywords)** | Final curated set has 5–7 terms (unless `target_count_range` overrides). | Flag under-populated (`< 5`) or bloated (`> 7`) lists; add grounded missing concepts from `source_text` or prune low-value terms. |
@@ -75,6 +76,10 @@ When `initial_keywords` is provided, evaluate **every single item** individually
 **Precedence Tie-Breaker:**
 - **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
 - **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
+**Severity Priority Tiering:** Order issues strictly as **(1) Scientific Integrity / Fabrication → (2) Evidence or Methodological Error → (3) Blocking Missing Information → (4) Clarity / Discoverability → (5) Stylistic Preference**. Never elevate a stylistic preference to `FAIL` or `EVIDENCE_MISMATCH`.
+
+**False-Positive Prevention & Valid Exceptions:** If `initial_keywords` already satisfies `K1–K6`, recommend preserving it unchanged (`No revision required`). Never penalize valid distinct sibling concepts or standard field acronyms. Distinguish *"absent from supplied excerpt"* from *"genuinely missing from the paper."*
 
 ---
 
@@ -127,7 +132,7 @@ Use this exact Markdown template with zero extra sections outside it:
 1. **STOP on Missing or Insufficient Source Text:** If `source_text` is missing, blank, or only a vague stub without identifiable problem, domain, and method terms, **STOP** and return `NEEDS_MORE_INFO`. Do not guess keywords from a bare title alone.
 2. **NEVER Fabricate Ungrounded Keywords:** Every keyword in the final curated list MUST trace directly to concepts present in `source_text`. Do not inject buzzwords (e.g., *"Artificial Intelligence"*, *"Deep Learning"*, *"Blockchain"*, *"Big Data"*) unless they actually appear or are unmistakably defined in the text.
 3. **NEVER Silently Drop or Merge Items:** When `initial_keywords` is supplied, every single term must appear in the Item-by-Item Keyword Audit Table with an explicit `Keep`, `Merge`, or `Remove` decision and a concrete reason.
-4. **Do Not Invent Publisher Taxonomies:** Never fabricate IEEE/ACM CCS classification IDs or MeSH headings from memory.
+4. **Controlled Vocabulary & Search-Volume Guardrail:** Distinguish **verified controlled vocabulary** (ACM CCS, IEEE taxonomy, MeSH — **only** when supplied/verified) from **suggested indexing terms**. Never fabricate taxonomy IDs/headings from memory, and never make unsupported claims about keyword search volume or ranking frequency.
 5. **Mandatory Clarifying Questions (use verbatim when triggering `NEEDS_MORE_INFO`):**
    - *"Please provide the full abstract or a concise summary covering the study's problem, domain, and methodology."*
    - *"What is the current draft or final paper title (so keywords can complement rather than duplicate it)?"*

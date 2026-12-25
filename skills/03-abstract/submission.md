@@ -9,7 +9,7 @@
 ```yaml
 name: 03-abstract
 description: Drafts concise, self-contained academic abstracts (50–150 words) using the 5-element BPMRC framework with strict verb-tense discipline and audits every metric, sample size, and claim against the source paper body.
-version: 1.1.0
+version: 1.2.0
 ```
 
 # Abstract Drafting & Body-Reconciliation Skill (`03-abstract`)
@@ -38,6 +38,7 @@ version: 1.1.0
 | `paper_body_excerpt` | Optional | String | Full or partial paper body text used to cross-check every metric, sample size, abbreviation, and claim. |
 | `venue_word_limit` | Optional | Integer | Custom word-count ceiling/range specified by the target venue. Default class rule: **`50–150` words**. |
 | `include_graphical_abstract_note` | Optional | Boolean | When `true` (or requested for modern journals / systematic reviews), append a brief Graphical Abstract blueprint mapping verified gap, method, and key results without inventing unprovided numbers. |
+| `research_stage` | Optional | Enum | `completed_empirical` *(default)*, `research_proposal`, `work_in_progress`, `theoretical_conceptual`, `dataset_benchmark`, or `systematic_review`. Governs whether missing `results_findings` triggers a hard stop. |
 
 ---
 
@@ -45,7 +46,7 @@ version: 1.1.0
 
 ### A. Drafting Steps (5-Element BPMRC Framework)
 
-1. **Gate Check — Verify All Essential Body Facts Exist:** Before drafting a single sentence, confirm that `results_findings` contains concrete, non-placeholder empirical findings and `conclusion_implications` is grounded in those findings. If findings are missing, **HALT immediately** (see Section 5).
+1. **Gate Check — Research-Stage Awareness:** Check `research_stage` (default: `completed_empirical`). If `completed_empirical` and `results_findings` is missing or placeholder, **HALT immediately** (`NEEDS_MORE_INFO`). For `research_proposal` or `work_in_progress`, do **not** force fabricated completed results (clearly label planned evaluation / preliminary status). For `theoretical_conceptual` or `dataset_benchmark`, do **not** force experimental metrics—verify formal results, theorems, or dataset characteristics instead. Follow the venue's **structured vs. unstructured** format strictly (never impose subheadings if the venue uses unstructured prose).
 2. **Distinguish Abstract vs. Summary:** Write an information-dense **abstract** delivering concrete outcomes and quantitative/qualitative specifics—never a vague teaser summary (e.g., reject *"Results will be discussed"* or *"We analyze the data and provide insights"*).
 3. **Construct the 5 BPMRC Elements with Strict Verb-Tense Discipline & Signal Words:**
    - **B — Background** (1–2 sentences): State established context and the problem. **Tense:** Present simple (*is*, *remains*, *poses*). **Signal words:** *Recently, ...*, *X remains a key challenge...*, *In modern Y, ...*
@@ -58,8 +59,8 @@ version: 1.1.0
    - Zero undefined abbreviations or acronyms (define on first use or write in full).
    - Zero external citations (`[1]`, `(Smith, 2022)`).
    - Zero references to figures, tables, equations, or sections (*"as shown in Table 2"* is strictly forbidden).
-5. **Enforce Word Count:** Trim filler phrases to sit strictly inside **`50–150` words** (or `venue_word_limit` if provided).
-6. **Execute Body-to-Abstract Reconciliation:** Verify line by line that **every** number, percentage, unit, sample size, dataset name, and directional claim matches `results_findings` / `paper_body_excerpt` verbatim.
+5. **Enforce Word Count (Compression Priority Order):** Trim to fit **`50–150` words** (or `venue_word_limit` if provided) in strict order: **(1) cut generic background → (2) strip filler/redundancy → (3) compress methodology details**. **NEVER** sacrifice the objective, key findings, contribution, or essential scope qualifiers.
+6. **Execute Body-to-Abstract Reconciliation:** Verify line by line that **every** number, percentage, unit, sample size, dataset name, and directional claim matches `results_findings` / `paper_body_excerpt` verbatim. Explicitly distinguish **absolute (percentage points)** from **relative (%)** improvement (e.g., `80% → 88%` is **+8 percentage points**, **+10% relative**), and flag unsupported `"significantly"` whenever no statistical test is provided.
 
 ### B. Auditing & Verification Rules (Checklist)
 
@@ -68,10 +69,10 @@ version: 1.1.0
 | `A1` | **Abstract vs. Summary** | Reports concrete findings, not vague promises ("will discuss"). | Teaser/summary phrasing or missing actual results. |
 | `A2` | **Word Count Discipline** | **50–150 words** (unless `venue_word_limit` overrides). | Below 50 words (under-informative) or exceeding limit. |
 | `A3` | **Self-Contained Rule** | No undefined acronyms, no citations, no figure/table/section references. | Contains `[1]`, `(Author, Year)`, `"Table 1"`, `"Fig. 2"`, or undefined acronyms. |
-| `A4` | **BPMRC Structural Completeness** | Contains B, P, M (required for empirical/experimental; optional/compressible for theoretical/ultra-short), R (concrete), and C clearly ordered. | Missing **R** or **C** → **`NEEDS_MORE_INFO`**. Missing **M** in an empirical/experimental study → **`NEEDS_MORE_INFO`** or **`WARN`**. |
+| `A4` | **BPMRC Structural Completeness** | Contains B, P, M (required for empirical/experimental; optional/compressible for theoretical/ultra-short), R (stage-appropriate), and C clearly ordered. | When `research_stage = completed_empirical` (default), missing **R** or **C** → **`NEEDS_MORE_INFO`**. Missing **M** in empirical studies → **`NEEDS_MORE_INFO`** or **`WARN`**. Do not require fake completed results for `research_proposal` or experimental metrics for `theoretical_conceptual`. |
 | `A5` | **Verb Tense & Signal Words** | B=present; P=consistent present/past; M=past; R=past; C=present/tentative modals. | Tense drift (e.g., future *"will"* for completed study) or missing logical signal words. |
 | `A6` | **Factual Results vs. Tentative Conclusion** | Objective metrics separated from hedged interpretation/applications. | Overstated, absolute conclusion phrasing without hedging or blurred fact vs. implication. |
-| `A7` | **Body-to-Abstract Reconciliation** | 100% of numbers, sample sizes, units, and claims trace directly to supplied body facts. | Any number, metric, or claim absent from or contradicting the body → **`EVIDENCE_MISMATCH`**. |
+| `A7` | **Body-to-Abstract Reconciliation** | 100% of numbers, sample sizes, units, claims, **absolute (pp) vs. relative (%) improvements**, and significance claims trace directly to supplied body facts. | Any number/metric/claim absent from or contradicting body, confused pp vs. relative %, or unsupported `"significantly"` without a statistical test → **`EVIDENCE_MISMATCH`**. |
 
 **Status Determination Rule:**
 - Return **`NEEDS_MORE_INFO`** if `results_findings` (or any other mandatory BPMRC input, especially actual findings/metrics) is missing, placeholder, or incomplete—**do NOT output a drafted abstract**.
@@ -81,6 +82,10 @@ version: 1.1.0
 **Precedence Tie-Breaker:**
 - **`EVIDENCE_MISMATCH` takes precedence over `NEEDS_MORE_INFO`** whenever a supplied draft or candidate list actively asserts an unsupported claim, conflicting number, fabricated citation, overgeneralization, or broken reference (still list all missing inputs in `Missing Information Requests`).
 - **`NEEDS_MORE_INFO` takes precedence over `COMPLETE`** whenever any blocking input required to draft or verify the section is absent and no active draft contradiction is present.
+
+**Severity Priority Tiering:** Order issues strictly as **(1) Scientific Integrity / Fabrication → (2) Evidence or Methodological Error → (3) Blocking Missing Information → (4) Clarity / Discoverability → (5) Stylistic Preference**. Never elevate a stylistic preference to `FAIL` or `EVIDENCE_MISMATCH`.
+
+**False-Positive Prevention & Valid Exceptions:** If `draft_abstract` already satisfies `A1–A7`, recommend preserving it unchanged (`No revision required`). Never penalize valid venue formatting (structured vs. unstructured) or stage-appropriate non-empirical omissions. Distinguish *"absent from supplied excerpt"* from *"genuinely missing from the paper."*
 
 ---
 
