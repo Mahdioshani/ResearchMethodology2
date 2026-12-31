@@ -34,6 +34,18 @@ EXPECTED_SKILLS = [
     "09-appendices",
 ]
 
+EXPECTED_WRITING_ORDER = [
+    "06-methodology",
+    "07-results",
+    "05-literature-review",
+    "04-introduction",
+    "08-conclusion",
+    "03-abstract",
+    "01-title",
+    "02-keywords",
+    "09-appendices",
+]
+
 SECRET_PATTERNS = [
     (r"ghp_[A-Za-z0-9]{20,}", "GitHub personal access token"),
     (r"github_pat_[A-Za-z0-9_]{20,}", "GitHub fine-grained token"),
@@ -46,11 +58,66 @@ SECRET_PATTERNS = [
 
 PLACEHOLDER_RE = re.compile(r"\b(TODO|TBD)\b")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 
 
-def check_links(md_path: Path, errors: list[str]) -> int:
-    """Validate that every relative Markdown link resolves to an existing repo file."""
-    text = md_path.read_text(encoding="utf-8")
+def strip_markdown_code(text: str) -> str:
+    """Remove fenced code blocks and inline code spans before scanning links."""
+    out_lines: list[str] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines():
+        fence_match = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if fence_match:
+            marker = fence_match.group(1)
+            if not in_fence:
+                in_fence = True
+                fence_char = marker[0]
+                fence_len = len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_len:
+                in_fence = False
+            continue
+        if not in_fence:
+            out_lines.append(INLINE_CODE_RE.sub("", line))
+    return "\n".join(out_lines)
+
+
+def normalize_lexical_relative(base_dir: Path, target: str, root: Path) -> Path | None:
+    """Resolve '.'/'..' lexically without Windows filesystem case-folding."""
+    rel_base = base_dir.resolve().relative_to(root)
+    parts = list(rel_base.parts)
+    for seg in target.replace("\\", "/").split("/"):
+        if seg in ("", "."):
+            continue
+        if seg == "..":
+            if not parts:
+                return None
+            parts.pop()
+        else:
+            parts.append(seg)
+    return Path(*parts) if parts else Path(".")
+
+
+def path_exists_exact_case(root: Path, rel_path: Path) -> bool:
+    """Verify exact case-sensitive path segments (prevents Windows false passes)."""
+    current = root
+    for part in rel_path.parts:
+        if not current.is_dir():
+            return False
+        entries = {entry.name for entry in current.iterdir()}
+        if part not in entries:
+            return False
+        current = current / part
+    return current.is_file()
+
+
+def check_links(
+    md_path: Path, errors: list[str], *, allowed_arcnames: set[str] | None = None
+) -> int:
+    """Validate that every relative Markdown link resolves to a case-exact repo/ZIP file."""
+    text = strip_markdown_code(md_path.read_text(encoding="utf-8"))
+    root_resolved = ROOT.resolve()
     checked = 0
     for match in MD_LINK_RE.finditer(text):
         raw_target = match.group(1).strip()
@@ -58,23 +125,46 @@ def check_links(md_path: Path, errors: list[str]) -> int:
             continue
         if re.match(r"^(?:https?|mailto|ftp):", raw_target, re.IGNORECASE):
             continue
-        # Strip optional title and anchor fragment.
-        target = raw_target.split()[0].split("#", 1)[0]
+        if re.match(r"^(?:file|javascript|data):", raw_target, re.IGNORECASE):
+            errors.append(
+                f"[{md_path.relative_to(ROOT)}] Forbidden URI scheme in link: '{raw_target}'"
+            )
+            continue
+        # Strip optional title and anchor fragment; unwrap optional angle brackets.
+        target = raw_target.split()[0].strip("<>").split("#", 1)[0]
         if not target:
             continue
         checked += 1
         resolved = (md_path.parent / target).resolve()
         try:
-            resolved.relative_to(ROOT.resolve())
+            rel_to_root = resolved.relative_to(root_resolved)
         except ValueError:
             errors.append(
                 f"[{md_path.relative_to(ROOT)}] Link escapes repository root: '{raw_target}'"
             )
             continue
-        if not resolved.exists():
+        lexical_rel = normalize_lexical_relative(md_path.parent, target, root_resolved)
+        if lexical_rel is None:
             errors.append(
-                f"[{md_path.relative_to(ROOT)}] Broken relative link: '{raw_target}' "
+                f"[{md_path.relative_to(ROOT)}] Link escapes repository root: '{raw_target}'"
+            )
+            continue
+        if not resolved.exists() or not resolved.is_file():
+            errors.append(
+                f"[{md_path.relative_to(ROOT)}] Broken relative link (not a file): '{raw_target}' "
                 f"(resolved to '{resolved}')"
+            )
+            continue
+        if not path_exists_exact_case(root_resolved, lexical_rel):
+            errors.append(
+                f"[{md_path.relative_to(ROOT)}] Case-mismatched relative link: '{raw_target}' "
+                f"(will break on POSIX/GitHub)"
+            )
+            continue
+        if allowed_arcnames is not None and lexical_rel.as_posix() not in allowed_arcnames:
+            errors.append(
+                f"[{md_path.relative_to(ROOT)}] Link target is missing from ZIP archive: "
+                f"'{raw_target}' -> '{rel_to_root.as_posix()}'"
             )
     return checked
 
@@ -95,7 +185,7 @@ def check_secrets_and_placeholders(
 
 def check_test_run_report(report_path: Path, errors: list[str]) -> None:
     text = report_path.read_text(encoding="utf-8")
-    # Locate Section 2 execution table and verify all 9 skill names appear as rows.
+    # Locate Section 2 execution table and verify all 9 skill names appear in writing order.
     sec2_match = re.search(
         r"##\s*2\.\s*9-Skill Execution Trace Table(.*?)(?=^##\s*3\.|\Z)",
         text,
@@ -107,9 +197,17 @@ def check_test_run_report(report_path: Path, errors: list[str]) -> None:
         sec2 = sec2_match.group(1)
         row_skills: list[str] = []
         for line in sec2.splitlines():
-            m = re.match(r"^\|\s*\d+\s*\|\s*`?(\d{2}-[a-z-]+)`?\s*\|", line.strip())
+            m = re.match(
+                r"^\|\s*\d+\s*\|\s*`?(\d{2}-[a-z-]+)`?\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$",
+                line.strip(),
+            )
             if m:
-                row_skills.append(m.group(1))
+                skill_id, input_cell, output_cell = m.group(1), m.group(2), m.group(3)
+                row_skills.append(skill_id)
+                if not input_cell.strip() or not output_cell.strip():
+                    errors.append(
+                        f"[master-skill/test-run-report.md] Empty Input/Output cell for '{skill_id}'."
+                    )
         if len(row_skills) != 9:
             errors.append(
                 "[master-skill/test-run-report.md] Execution table must have exactly 9 rows; "
@@ -120,8 +218,13 @@ def check_test_run_report(report_path: Path, errors: list[str]) -> None:
             errors.append(
                 f"[master-skill/test-run-report.md] Execution table missing skills: {missing_skills}"
             )
+        elif row_skills != EXPECTED_WRITING_ORDER:
+            errors.append(
+                "[master-skill/test-run-report.md] Execution table order mismatch: "
+                f"expected {EXPECTED_WRITING_ORDER}, got {row_skills}"
+            )
 
-    # Confirm finding-deletion impact analysis is present and mentions all 9 skills.
+    # Confirm Section 4 contains a 9-row impact matrix with RE-RUN/UNCHANGED per skill.
     sec4_match = re.search(
         r"##\s*4\.\s*Finding-Deletion(.*?)(?=^##\s|\Z)",
         text,
@@ -133,15 +236,40 @@ def check_test_run_report(report_path: Path, errors: list[str]) -> None:
         )
     else:
         sec4 = sec4_match.group(1)
-        missing_in_sec4 = [s for s in EXPECTED_SKILLS if s not in sec4]
+        matrix_rows: list[tuple[str, str]] = []
+        for line in sec4.splitlines():
+            m = re.match(
+                r"^\|\s*\d+\s*\|\s*`?(\d{2}-[a-z-]+)`?\s*\|\s*([^|]+)\|\s*([^|]+)\|",
+                line.strip(),
+            )
+            if m:
+                matrix_rows.append((m.group(1), m.group(2)))
+        matrix_skills = [s for s, _ in matrix_rows]
+        if len(matrix_skills) != 9:
+            errors.append(
+                "[master-skill/test-run-report.md] Finding-deletion matrix must have exactly 9 rows; "
+                f"found {len(matrix_skills)}: {matrix_skills}"
+            )
+        missing_in_sec4 = [s for s in EXPECTED_SKILLS if s not in matrix_skills]
         if missing_in_sec4:
             errors.append(
                 "[master-skill/test-run-report.md] Finding-deletion matrix missing skills: "
                 f"{missing_in_sec4}"
             )
-        if not re.search(r"RE-RUN|UNCHANGED", sec4):
+        actions = set()
+        for skill_id, action_cell in matrix_rows:
+            if "RE-RUN" in action_cell:
+                actions.add("RE-RUN")
+            elif "UNCHANGED" in action_cell:
+                actions.add("UNCHANGED")
+            else:
+                errors.append(
+                    f"[master-skill/test-run-report.md] Row '{skill_id}' missing RE-RUN/UNCHANGED marker."
+                )
+        if not {"RE-RUN", "UNCHANGED"}.issubset(actions):
             errors.append(
-                "[master-skill/test-run-report.md] Finding-deletion analysis missing RE-RUN/UNCHANGED markers."
+                "[master-skill/test-run-report.md] Finding-deletion matrix must show both "
+                f"RE-RUN and UNCHANGED skills; found {sorted(actions)}."
             )
 
 
@@ -181,11 +309,12 @@ def main() -> int:
             files_to_zip.append(p)
 
     print("\n=== Step 3: Validate relative links, secrets, placeholders & report structure ===")
+    allowed_arcnames = {f.relative_to(ROOT).as_posix() for f in files_to_zip}
     total_links = 0
     for name in REQUIRED_MASTER_FILES:
         p = MASTER_DIR / name
         if p.is_file() and p.suffix.lower() == ".md":
-            total_links += check_links(p, errors)
+            total_links += check_links(p, errors, allowed_arcnames=allowed_arcnames)
             check_secrets_and_placeholders(p, errors)
 
     report_path = MASTER_DIR / "test-run-report.md"

@@ -26,9 +26,9 @@ Use Mode A when assembling a new paper from a structured research package (see [
 
 1. **Load the Orchestrator:** Provide the full contents of [SKILL.md](./SKILL.md) as the agent's system prompt or master instruction. Ensure the agent can consult the 9 standalone `../skills/0X-<name>/SKILL.md` specifications.
 2. **Prepare the 4 Strictly Separated Input Blocks:**
-   - **Block 1 (`research_questions`):** Numbered RQs/objectives/hypotheses, bounded scope/context, `study_design`, `domain_type`, `research_stage`, and `is_systematic_review`.
+   - **Block 1 (`research_questions`):** Numbered RQs/objectives/hypotheses, bounded scope/context, `research_stage`, and `is_systematic_review`.
    - **Block 2 (`sources`):** Closed-world supplied prior-work summaries (`citation_key`, method, sample, metrics/findings, limits) + optional `prisma_details` (mandatory only if `is_systematic_review = true`).
-   - **Block 3 (`methodology`):** Dataset/sampling/splitting & leakage guards, variables/versions/hardware, step-by-step protocol/hyperparameters/seeds/baselines, analysis pipeline/metrics/tests/assumptions/corrections/`α`/uncertainty, and validity/ethics.
+   - **Block 3 (`methodology`):** `study_design`, `domain_type`, dataset/sampling/splitting & leakage guards (where applicable), variables/versions/hardware, step-by-step protocol/hyperparameters/seeds/baselines (paradigm-appropriate), analysis pipeline/metrics/tests/assumptions/corrections/`α`/uncertainty, and validity/ethics.
    - **Block 4 (`data_and_results`):** Primary tables/figure captions, RQ-mapped verified findings (including negative/null/trade-off outcomes), limitations, discovered crossroads, and `supplied_supplementary_materials` inventory (or explicitly `[]`).
    - **Optional:** `venue_constraints` (word limits, keyword range, database/venue, appendix policy, graphical abstract flag).
 3. **Run the Pre-Flight Input Gate:** Verify zero blocking omissions before drafting. If a blocker is missing (e.g., missing `study_design`, missing split/leakage rule, or missing `results_findings` on a `completed_empirical` study), **STOP**, answer the block-specific clarifying questions, and re-submit. Never allow assumed defaults.
@@ -39,8 +39,8 @@ Use Mode A when assembling a new paper from a structured research package (see [
    - `4. 04-introduction` → frames M1–M4 (+ optional M5) using `bounded_coverage_gaps` and locks `locked_intro_rqs_and_objectives`.
    - `5. 08-conclusion` → grades every RQ (`C1`), distills 1–3 takeaways + null honesty (`C3`), sets `valid_evidence_boundary` (`C7`), and emits `bounded_conclusion_summary`.
    - `6. 03-abstract` → builds self-contained 50–150 word BPMRC prose pulling numbers verbatim from `verified_findings_register` (`A7`) and takeaway from `bounded_conclusion_summary`.
-   - `7. 01-title` → drafts/checks A/B/C/D candidates aligned with design Tier and findings (`T6`).
-   - `8. 02-keywords` → extracts 5–7 grounded, deduplicated indexing terms complementing `final_title` (`K5`).
+   - `7. 01-title` → drafts/checks A/B/C/D candidates aligned with `study_design` Tier, `approved_abstract_text`, and findings (`T6`).
+   - `8. 02-keywords` → extracts 5–7 grounded, deduplicated indexing terms from `approved_abstract_text` (+ `approved_methodology_text` fallback context) complementing `final_title` (`K5`).
    - `9. 09-appendices` → applies Necessity Test (`X1`/`X2`), bidirectional cross-reference audit (`X5`/`X6`), and confidentiality/consistency audit (`X8`).
 5. **Run Stage-10 Cross-Section Consistency Audit:** Verify all 6 required anchors (`S10-1` to `S10-6`) plus `S10-7` (`Body ↔ Appendices`).
 6. **Handle Any Selective Re-Run (Max 2 Passes):** If any Stage-10 anchor fails due to an intra-pipeline phrasing or propagation drift, re-run only the invalidated downstream skills in topological order (table in Section 4 of [SKILL.md](./SKILL.md)), then re-run Stage 10. If the contradiction originates in raw user inputs, halt with `EVIDENCE_MISMATCH`.

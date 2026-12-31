@@ -16,8 +16,6 @@
   - *H2 (RQ2):* Short-circuiting static failures will reduce mean total LLM tokens per patch relative to `LLM-Only`, with an empirically measured wall-clock latency trade-off.
   - *H3 (RQ3, exploratory):* Non-directional comparison between multi-line and short patch subgroups.
 - **Study Scope & Context (`study_scope_and_context`):** Single-file Python `3.11` regression bug-fix candidates (`10–80` LOC, deterministic unit-test oracle, no external network I/O) in the synthetic `PyPatchEval-240` fixture (`N = 240` patches from `120` synthetic bug scenarios). Findings do not generalize automatically to multi-file repositories, other programming languages, or production pull requests.
-- **Study Design (`study_design`):** `controlled benchmark experiment` (paired within-instance ablation isolating the static-analysis pre-filter on identical patches, base model, prompt template, decoding config, and hardware — **Tier 1** causal attribution strictly bounded to this benchmark configuration).
-- **Domain Type (`domain_type`):** `llm`
 - **Research Stage (`research_stage`):** `completed_empirical`
 - **Systematic Review (`is_systematic_review`):** `false`
 - **Topic Maturity (`topic_maturity`):** `moderately_mature`
@@ -42,6 +40,8 @@
 
 ## Block 3 — Methodology (`methodology`)
 
+- **Study Design (`study_design`):** `controlled benchmark experiment` (paired within-instance ablation isolating the static-analysis pre-filter on identical patches, base model, prompt template, decoding config, and hardware — **Tier 1** causal attribution strictly bounded to this benchmark configuration).
+- **Domain Type (`domain_type`):** `llm`
 - **Population, Dataset & Sampling / Splitting (`population_dataset_sampling`):**
   - Source: Synthetic internal evaluation fixture `PyPatchEval-240` (`N = 240` candidate Python `3.11` patches generated across `120` distinct synthetic bug scenarios; exactly `2` patches per scenario: `1` functionally valid patch passing held-out oracle unit tests and `1` plausible-but-faulty patch failing ≥ 1 edge-case test). Balanced label counts: `120` valid (positive class), `120` faulty (negative class).
   - Subgroups defined *a priori* by diff size (changed lines): `short` (`1–3` changed lines, `n = 144`: `72` valid, `72` faulty) and `multi-line` (`4+` changed lines, `n = 96`: `48` valid, `48` faulty).
@@ -63,8 +63,8 @@
   - Classification metrics (`scikit-learn 1.5.2`, `valid` = positive class): `Precision = TP/(TP+FP)`, `Recall = TP/(TP+FN)`, `F1 = 2PR/(P+R)`, `Accuracy = (TP+TN)/N`. Reported alongside exact confusion-matrix counts (`TP`, `FP`, `FN`, `TN`) and both **percentage-point (pp)** and **relative (%)** deltas computed from unrounded ratios.
   - Primary hypothesis tests (`α = 0.05`, Holm-Bonferroni correction across `m = 3` primary tests):
     1. *RQ1 paired binary correctness concordance:* exact two-sided McNemar test (`scipy.stats.binomtest`, `scipy 1.14.1`) on discordant pairs `(b, c)`. (Precision, Recall, and F1 differences are reported as descriptive point estimates; no separate bootstrap CI or F1 p-value was computed in this fixture.)
-    2. *RQ2 paired LLM tokens/patch:* exact two-sided sign test / Wilcoxon check on non-zero paired differences (with rank-biserial correlation `r`).
-    3. *RQ2 paired latency/patch:* two-sided Wilcoxon signed-rank test (`scipy 1.14.1`, with rank-biserial correlation `r`).
+    2. *RQ2 paired LLM tokens/patch:* exact two-sided sign test (`scipy.stats.binomtest`, `scipy 1.14.1`) on non-zero paired differences (`66` decreases, `0` increases; magnitude `|r| = |n+ − n−| / (n+ + n−) = 1.00`).
+    3. *RQ2 paired latency/patch:* two-sided Wilcoxon signed-rank test (`scipy 1.14.1`, `N = 240` non-zero pairs, normal-approximation `z ≈ 3.54`, matched-pairs rank-biserial `r = (W+ − W−) / [N(N+1)/2] = 0.26`).
   - Exploratory subgroup tests (RQ3): exact two-sided McNemar tests reported unadjusted and explicitly labeled exploratory for both `multi-line` (`n = 96`) and `short` (`n = 144`) subgroups. Non-significant p-values are interpreted as *"no statistically significant difference observed"*, never as proof of zero effect or equivalence.
 - **Validity, Reliability, Ethics & Bias (`validity_reliability_ethics`):**
   - *Mitigations performed:* identical model/prompt/seed/hardware, AST-hash deduplication, discarded warmup runs, `3` timing repeats, deterministic unit-test oracle (eliminating human/LLM-judge subjectivity), and Holm-Bonferroni adjustment for the `3` primary tests.
@@ -94,13 +94,13 @@
 | :--- | :--- | :--- | :--- | :--- |
 | Static short-circuit rate | `0 / 240` (0.0%) | `66 / 240` (27.5%: `52` short [`51` faulty, `1` valid], `14` multi-line [`12` faulty, `2` valid]) | `+66` patches (`+27.5 pp`) | Descriptive |
 | LLM invocations | `240 / 240` (100.0%) | `174 / 240` (72.5%) | `-66` calls (`-27.5%` rel.) | Descriptive |
-| Mean LLM tokens / patch | `620.0` | `449.5` | `-170.5` tokens (`-27.5%` rel.) | Exact two-sided sign test (`66` decreases, `0` increases, `p = 2.71e-20`, `p_adj < 0.0001`, `r = 1.00`) |
-| Median wall-clock latency / patch | `1.42 s` (IQR `1.28–1.59 s`) | `1.73 s` (IQR `0.41–2.04 s`) | `+0.31 s` (`+21.83%` rel. slower at median) | Wilcoxon signed-rank (`p = 0.0004`, `p_adj = 0.0008`, `r = 0.27`, unfavorable increase) |
+| Mean LLM tokens / patch | `620.0` | `449.5` | `-170.5` tokens (`-27.5%` rel.) | Exact two-sided sign test (`66` decreases, `0` increases, `p = 2.71e-20`, `p_adj < 0.0001`, `|r| = 1.00`) |
+| Median wall-clock latency / patch | `1.42 s` (IQR `1.28–1.59 s`) | `1.73 s` (IQR `0.41–2.04 s`) | `+0.31 s` (`+21.83%` rel. slower at median) | Wilcoxon signed-rank (`N = 240` non-zero pairs, `p = 0.0004`, `p_adj = 0.0008`, `r = 0.26`, unfavorable increase; heavy right tail from CPU `mypy` overhead) |
 
 - **Figure Caption Supplied (`Figure 1`):** *"Figure 1: Overall and patch-length subgroup F1 comparison and end-to-end latency IQR for `LLM-Only` vs. `HybridVal` on `PyPatchEval-240` (`N = 240`). Note: short-circuited patches (`n = 66`) completed on CPU in ~`0.38 s`, while LLM-evaluated patches (`n = 174`) paid both static-analysis CPU overhead and GPU inference, yielding overall median latency `1.73 s` vs. `1.42 s`."* *(Text caption only; no binary plot image attached — do not claim visual inspection of plot axes.)*
 - **Three Distinct Concrete Findings (`verified_findings`):**
   - **F1 — Primary Metric Gain (RQ1, Positive):** Across `N = 240` patches, `HybridVal` increased precision from `74.42%` (`96/129`) to `83.04%` (`93/112`) (`+8.62 pp`, `+11.58%` relative), increased F1 from `77.11%` to `80.17%` (`+3.06 pp`, `+3.97%` relative), and increased overall accuracy from `76.25%` to `80.83%` (`+4.58 pp`), with exact two-sided McNemar `b = 3, c = 14, p = 0.0127` (`p_adj = 0.0127`). Recall dipped modestly from `80.00%` (`96/120`) to `77.50%` (`93/120`) (`-2.50 pp`) due to `3` valid patches rejected by strict static checks.
-  - **F2 — Token Cost vs. Latency Trade-off (RQ2, Mixed Trade-off):** Static pre-filtering short-circuited `66/240` patches (`27.5%`), reducing mean LLM tokens per patch from `620.0` to `449.5` (`-170.5` tokens/patch, `-27.5%` relative; `p_adj < 0.0001`). However, median end-to-end latency **increased** from `1.42 s` (IQR `1.28–1.59 s`) to `1.73 s` (IQR `0.41–2.04 s`) (`+0.31 s`, `+21.83%` slower; Wilcoxon `p = 0.0004`, `p_adj = 0.0008`, `r = 0.27`), creating a concrete token-cost versus wall-clock-latency trade-off.
+  - **F2 — Token Cost vs. Latency Trade-off (RQ2, Mixed Trade-off):** Static pre-filtering short-circuited `66/240` patches (`27.5%`), reducing mean LLM tokens per patch from `620.0` to `449.5` (`-170.5` tokens/patch, `-27.5%` relative; `p_adj < 0.0001`). However, median end-to-end latency **increased** from `1.42 s` (IQR `1.28–1.59 s`) to `1.73 s` (IQR `0.41–2.04 s`) (`+0.31 s`, `+21.83%` slower; Wilcoxon `p = 0.0004`, `p_adj = 0.0008`, rank-biserial `r = 0.26`), creating a concrete token-cost versus wall-clock-latency trade-off.
   - **F3 — Null Multi-Line Subgroup Finding (RQ3, Negative / Non-Significant):** While exploratory short-patch accuracy improved (`n = 144`: F1 `80.26% → 86.33%`, `+6.07 pp`; McNemar `b = 1, c = 12, p = 0.0034` unadj.), **multi-line patches (`n = 96`, 4+ changed lines) showed no statistically significant paired difference**: F1 moved slightly downward from `72.16%` to `70.97%` (`-1.20 pp`, `-1.66%` relative; `2` valid patches falsely rejected, `2` faulty patches newly caught; exact McNemar `b = 2, c = 2, p = 1.0000` unadj.; accuracy unchanged at `71.88%`).
 - **Primary Source Note (`primary_source_note`):** `Table 1`, `Table 2`, and `Figure 1` caption are mutually synchronized primary records from the synthetic fixture; integer confusion-matrix counts in `Table 1` are authoritative for unrounded ratio deltas.
 - **Study Limitations (`study_limitations`):**
