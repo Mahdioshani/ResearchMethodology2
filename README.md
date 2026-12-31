@@ -6,6 +6,8 @@ A standalone, testable collection of **9 graduate-level Research Methodology / S
 2. A clearly structured, **human-gradable Markdown rubric** encoding exact graduate course criteria (including PRISMA systematic-review extensions where applicable).
 3. An **adversarially verified package** (`test-example.md`) executed in an isolated evaluation pass where the evaluator received only `SKILL.md` and the sample input—never external hints.
 
+> **Master Orchestrator Skill:** For end-to-end paper writing (Mode A) and existing-draft auditing (Mode B) across all 9 standalone skills—complete with shared 4-block input schema, Stage-10 cross-section consistency checks, selective re-run protocol, sample run, and finding-deletion trace—open **[master-skill/](master-skill/)** ([SKILL.md](master-skill/SKILL.md) · [EXECUTION_GUIDE.md](master-skill/EXECUTION_GUIDE.md)).
+
 ---
 
 ## Master Skill Index

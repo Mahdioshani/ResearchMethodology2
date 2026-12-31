@@ -19,3 +19,8 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Build artifacts and temporary audit files
+dist/
+*.zip
+audit_part*.md
