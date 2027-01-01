@@ -12,6 +12,7 @@ env/
 .env
 .env.*
 *.pem
+.agents/
 *.key
 
 # IDE and OS files

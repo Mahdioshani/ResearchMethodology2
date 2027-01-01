@@ -8,6 +8,8 @@ A standalone, testable collection of **9 graduate-level Research Methodology / S
 
 > **Master Orchestrator Skill:** For end-to-end paper writing (Mode A) and existing-draft auditing (Mode B) across all 9 standalone skills—complete with shared 4-block input schema, Stage-10 cross-section consistency checks, selective re-run protocol, sample run, and finding-deletion trace—open **[master-skill/](master-skill/)** ([SKILL.md](master-skill/SKILL.md) · [EXECUTION_GUIDE.md](master-skill/EXECUTION_GUIDE.md)).
 
+> **Author Submission Deliverable:** For the isolated 3-skill evaluation (`03-abstract` → `01-title` → `02-keywords`) on an external published EMNLP 2025 Findings paper, see **[deliverables/author-submission/](deliverables/author-submission/)** ([author-deliverable.md](deliverables/author-submission/author-deliverable.md) · [EXECUTION_GUIDE.md](deliverables/author-submission/EXECUTION_GUIDE.md)).
+
 ---
 
 ## Master Skill Index
